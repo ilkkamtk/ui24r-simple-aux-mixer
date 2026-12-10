@@ -19,7 +19,7 @@ Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](doc
 | `src/views/ChannelList.tsx` | Kanavalista ("Koko monitori" + nimetyt tulokanavat), riveillä dB-arvo ja pieni tasopalkki. Ohjaa monitorin valintaan, jos auxia ei ole valittu. |
 | `src/views/ChannelControl.tsx` | Säätönäkymä: ▲- ja ▼-rivit, kummassakin napit 1, 3 ja 6 dB (1, 2 ja 3 kolmiota, ei tekstejä), välissä tasopalkki. `id` = 1-pohjainen kanava tai `koko` (= auxin kokonaistaso). |
 | `src/views/SelectAux.tsx` | Monitorin (auxin) valinta. |
-| `src/views/Settings.tsx` | Mikserin osoite (`IP[:portti]`), monitorin vaihto, yhdistämisen keskeytys (pois käytöstä, kun yhteys on auki), yhteysvihje. |
+| `src/views/Settings.tsx` | Mikserin osoite (`IP[:portti]`, URL-näppäimistö, pilkut pisteiksi), monitorin vaihto, yhdistämisen keskeytys (pois käytöstä, kun yhteys on auki), yhteysvihje. |
 | `src/mixer/mixer-controller.ts` | Yhteys ja mikseriltä saapuva tila. Ei riipu Reactista eikä DOMista. |
 | `src/mixer/selectors.ts` | Puhtaat funktiot: auxit, kanavat, stereoparit, dB-muotoilu. |
 | `src/mixer/MixerProvider.tsx`, `mixer-hooks.ts` | React-konteksti, asetusten lataus, `visibilitychange`-käsittely. |
@@ -76,6 +76,8 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
 6. **Mikserin osoitteen pitää olla IP-osoite** (tai `localhost`). Chrome sallii HTTPS-sivulta `ws://`-yhteyden
    vain suoraan yksityiseen IP-osoitteeseen, ja ensimmäisellä kerralla se kysyy lähiverkon käyttölupaa.
    Asetuksissa domain-nimeä ei siksi hyväksytä. Safari todennäköisesti estää yhteyden, mikä hyväksytään.
+   Kentässä on `inputMode="url"`, ei `decimal`: suomenkielisessä desimaalinäppäimistössä on vain pilkku eikä
+   kaksoispistettä. Varmuuden vuoksi pilkut muutetaan pisteiksi (`normalizeAddress`).
 7. **Hash-reititys ja historia:** käynnistyessä historia nollataan kanavalistaan (`initRouter`), joten
    selaimen takaisin-ele säätönäkymästä palaa aina listaan. Hash-osoitteet toimivat GitHub Pagesissa
    ilman 404-uudelleenohjausta.

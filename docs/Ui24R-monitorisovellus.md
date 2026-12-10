@@ -109,6 +109,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 
 - Sovellus yhdistää käynnistyessään oletusosoitteeseen `10.10.1.1` (Ui24R:n oma WLAN) tai asetuksiin tallennettuun osoitteeseen.
 - IP-osoitteen voi vaihtaa asetuksista, ja se tallennetaan laitteelle. Kenttään voi kirjoittaa myös portin (`osoite:portti`). Kenttä ei näy päänäkymässä.
+- Kentän näppäimistössä on piste ja kaksoispiste (ei pelkkä numeronäppäimistö, jossa suomenkielisillä asetuksilla on vain pilkku). Jos osoitteeseen kirjoitetaan pilkkuja, ne muutetaan pisteiksi.
 - Yhteyden tila näkyy pienenä pallona yläkulmassa: vihreä = yhdistetty, keltainen = yhdistetään, punainen = ei yhteyttä.
 - Katkenneen yhteyden jälkeen sovellus yrittää yhdistää uudelleen loputtomasti muutaman sekunnin välein.
 - Käyttäjä voi keskeyttää uudelleenyhdistämisen ja käynnistää sen uudelleen. Kun yhteys on auki, asetusten keskeytysnappi ei ole käytössä.

@@ -28,6 +28,8 @@ seuraavalla avauskerralla.
 
 - Yhdistää mikseriin käynnistyessään. Oletusosoite on `10.10.1.1` eli Ui24R:n oma WLAN.
   Osoitetta voi vaihtaa asetuksista, ja se tallentuu laitteelle. Osoitteen pitää olla IP-osoite.
+  Osoitekentän näppäimistössä on piste ja kaksoispiste portin erottimeksi. Pilkut muutetaan
+  pisteiksi.
 - Yhteyden tila näkyy pallona yläkulmassa: vihreä = yhdistetty, keltainen = yhdistetään,
   punainen = ei yhteyttä. Katkennut yhteys palautuu automaattisesti. Kun yhteyttä ei ole,
   yhdistämisen voi keskeyttää ja käynnistää uudelleen. Kun yhteys on auki, keskeytys ei ole käytössä.

@@ -6,10 +6,14 @@ import { goBack, navigate } from '../router'
 import { Button, Header } from '../ui/components'
 import { useStatusText } from '../ui/use-status-text'
 
-/** Siistii syötteen: "ws://10.10.1.1/" → "10.10.1.1". Portti säilyy. */
+/**
+ * Siistii syötteen: "ws://10.10.1.1/" → "10.10.1.1". Portti säilyy.
+ * Pilkut muutetaan pisteiksi, koska suomenkielisessä numeronäppäimistössä on vain pilkku.
+ */
 function normalizeAddress(input: string): string {
   return input
     .trim()
+    .replace(/,/g, '.')
     .replace(/^wss?:\/\//i, '')
     .replace(/\/+$/, '')
 }
@@ -57,7 +61,8 @@ export function Settings() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="10.10.1.1"
-            inputMode="decimal"
+            type="text"
+            inputMode="url"
             autoCapitalize="off"
             autoCorrect="off"
             autoComplete="off"
