@@ -11,10 +11,13 @@ import {
 } from '../mixer/selectors'
 import { navigate, replace } from '../router'
 import { Button, ConnectionBanner, Header } from '../ui/components'
+import { LevelBar } from '../ui/LevelBar'
 
 interface Row {
   id: string
   name: string
+  /** Raaka fader-arvo 0–1. */
+  value: number | undefined
   level: string
 }
 
@@ -31,13 +34,13 @@ export function ChannelList() {
   const hasState = Object.keys(state).length > 0
   const rows: Row[] = hasState
     ? [
-        { id: MASTER_ID, name: 'Koko monitori', level: formatLevel(auxMasterLevel(state, aux)) },
+        { id: MASTER_ID, name: 'Koko monitori', value: auxMasterLevel(state, aux) },
         ...selectChannels(state).map((c) => ({
           id: String(c.channel),
           name: c.name,
-          level: formatLevel(channelAuxLevel(state, aux, c.channel)),
+          value: channelAuxLevel(state, aux, c.channel),
         })),
-      ]
+      ].map((row) => ({ ...row, level: formatLevel(row.value) }))
     : []
 
   return (
@@ -53,11 +56,14 @@ export function ChannelList() {
           <button
             key={row.id}
             type="button"
-            className={index === 0 ? 'row row-master' : 'row'}
+            className={index === 0 ? 'row row-channel row-master' : 'row row-channel'}
             onClick={() => navigate({ name: 'channel', id: row.id })}
             aria-label={`${row.name}, ${row.level}`}>
-            <span className="row-name">{row.name}</span>
-            <span className="row-level">{row.level}</span>
+            <span className="row-top">
+              <span className="row-name">{row.name}</span>
+              <span className="row-level">{row.level}</span>
+            </span>
+            <LevelBar small value={row.value} valueText={row.level} />
           </button>
         ))}
       </main>

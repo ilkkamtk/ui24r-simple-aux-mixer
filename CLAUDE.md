@@ -16,8 +16,8 @@ Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](doc
 | --- | --- |
 | `src/main.tsx`, `src/App.tsx` | Käynnistys, reitityksen alustus, näkymän valinta, Wake Lock. |
 | `src/router.ts` | Pieni hash-reititin (`#/`, `#/kanava/<id>`, `#/asetukset`, `#/valitse-monitori`). |
-| `src/views/ChannelList.tsx` | Kanavalista ("Koko monitori" + nimetyt tulokanavat). Ohjaa monitorin valintaan, jos auxia ei ole valittu. |
-| `src/views/ChannelControl.tsx` | Säätönäkymä, ▲/▼ 2 dB. `id` = 1-pohjainen kanava tai `koko` (= auxin kokonaistaso). |
+| `src/views/ChannelList.tsx` | Kanavalista ("Koko monitori" + nimetyt tulokanavat), riveillä dB-arvo ja pieni tasopalkki. Ohjaa monitorin valintaan, jos auxia ei ole valittu. |
+| `src/views/ChannelControl.tsx` | Säätönäkymä: ▲- ja ▼-rivit, kummassakin napit 1, 3 ja 6 dB (1, 2 ja 3 kolmiota, ei tekstejä), välissä tasopalkki. `id` = 1-pohjainen kanava tai `koko` (= auxin kokonaistaso). |
 | `src/views/SelectAux.tsx` | Monitorin (auxin) valinta. |
 | `src/views/Settings.tsx` | Mikserin osoite (`IP[:portti]`), monitorin vaihto, yhdistämisen keskeytys (pois käytöstä, kun yhteys on auki), yhteysvihje. |
 | `src/mixer/mixer-controller.ts` | Yhteys ja mikseriltä saapuva tila. Ei riipu Reactista eikä DOMista. |
@@ -25,12 +25,12 @@ Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](doc
 | `src/mixer/MixerProvider.tsx`, `mixer-hooks.ts` | React-konteksti, asetusten lataus, `visibilitychange`-käsittely. |
 | `src/storage/settings.ts` | `localStorage`: osoite ja valittu aux. Oletusosoite `10.10.1.1`. |
 | `src/platform/device.ts` | Wake Lock ja värinä, molemmat tuen tarkistuksen kanssa. |
-| `src/ui/`, `src/index.css` | Yhteiset komponentit ja tyylit (vain tumma teema). |
+| `src/ui/`, `src/index.css` | Yhteiset komponentit ja tyylit (vain tumma teema). `LevelBar.tsx` = säätönäkymän tasopalkki. |
 | `vite.config.ts` | `base` = `/ui24r-simple-aux-mixer/`, PWA-manifest ja service worker. |
 | `public/` | Kuvakkeet (favicon, PWA-kuvakkeet, maskable, apple-touch). |
 | `.github/workflows/deploy.yml` | Julkaisu GitHub Pagesiin jokaisen `main`-haaraan tehdyn pushin jälkeen. |
 | `tools/mock-mixer/` | Valemikseri kehitykseen. Oma `package.json`, ei osa sovellusta. |
-| `ui24r-bandi-snapshot.json` | Valemikserin alkutila (Ui24R Offline File -muoto). |
+| `tools/mock-mixer/ui24r-bandi-snapshot.json` | Valemikserin alkutila (Ui24R Offline File -muoto). Luetaan vain käynnistyessä: muutokset vaativat valemikserin uudelleenkäynnistyksen. |
 
 ## Kehitys
 
@@ -90,7 +90,7 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
     komennot pareille itse. L/R-pääte poistetaan vain linkitetyiltä pareilta ja vain erillisenä
     päätteenä ("GTR L" → "GTR", "VOCAL" säilyy).
 12. **Matrix-väyliksi vaihdetut auxit** (`a.<n>.matrix` = 1) jätetään pois auxien listasta.
-13. **▲ tasolta −∞ vie −98 dB:iin** (kirjaston toiminta). Tähän ei tehdä erikoiskäsittelyä, koska
+13. **▲ tasolta −∞ vie −99, −97 tai −94 dB:iin** askeleen mukaan (kirjasto laskee −∞:n arvona −100 dB). Tähän ei tehdä erikoiskäsittelyä, koska
     lähtötasot asetetaan mikserin omalla käyttöliittymällä. Sovellus on vain hienosäätöön.
 14. **▲/▼ reagoivat `pointerdown`-tapahtumaan:** yksi kosketus on yksi askel, eikä pitkä painallus toista
     säätöä. Näppäimistöllä toimii `click`, jonka `detail` on 0. Mute-nappia ei ole.
@@ -100,6 +100,14 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
     kuvio on turva-alueen sisällä.
 17. **Sovellus oli aiemmin Expo-sovellus** (commit `02d9d1a`). Se muutettiin PWA:ksi, koska
     sovelluskauppajulkaisu oli liian raskas muutamalle käyttäjälle.
+
+18. **Tasopalkki** näyttää mikserin raa'an fader-arvon (0–1) 16 laatikkona, ei dB-lukua. Täyttö vastaa siis
+    mikserin oman liukusäätimen asentoa. Tyhjät laatikot ovat tummanvihreitä reunuksia, ja täytettyjen väri
+    vaalenee vasemmalta oikealle. Yli 0 dB:n tasoilla palkki muuttuu kohti punaista niin, että +10 dB:ssä
+    (faderin maksimi) se on kokonaan punainen. Punaiset sävyt ovat yhtä vaaleita kuin vihreät, ja välisävyt
+    sekoitetaan OKLCH:ssa (`color-mix`), joten ne kulkevat meripihkan kautta eivätkä samene. dB-arvo on ruudunlukijalle `aria-valuetext`-attribuutissa. Kanavalistassa
+    tasot näytetään dB:nä, ja niiden alla on pieni versio samasta palkista (`small`,
+    ruudunlukijalta piilotettu, koska napin nimessä on jo taso).
 
 ## Periaatteet
 

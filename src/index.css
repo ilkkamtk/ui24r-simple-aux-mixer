@@ -10,6 +10,11 @@
   --green: #30d158;
   --yellow: #ffd60a;
   --red: #ff453a;
+  /* Säätönäkymä: lähes mustat napit, vaaleanvihreät kolmiot, vihreä tasopalkki. */
+  --step-bg: #050505;
+  --step-border: #141414;
+  --step-pressed: #1a2a1e;
+  --arrow: #8de39f;
   /* Pienin kosketusalueen korkeus, selvästi yli suositusten (44–48 px). */
   --touch: 64px;
 
@@ -125,8 +130,7 @@ p {
   font-size: 16px;
 }
 .button:active:not(:disabled),
-.row:active,
-.step:active:not(:disabled) {
+.row:active {
   background: var(--surface-pressed);
 }
 .button:disabled {
@@ -170,6 +174,18 @@ p {
   text-align: left;
   cursor: pointer;
   flex-shrink: 0;
+}
+.row-channel {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px 14px;
+}
+.row-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .row-master {
   border-color: var(--accent);
@@ -219,34 +235,70 @@ p {
   padding: 16px 16px calc(env(safe-area-inset-bottom) + 16px);
 }
 
-.step {
+.step-row {
   flex: 1;
-  min-height: 96px;
-  border: none;
+  min-height: 120px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--step-border);
   border-radius: 20px;
-  background: var(--surface);
-  font-size: 72px;
-  line-height: 1;
+  background: var(--step-bg);
   cursor: pointer;
+}
+.step:active:not(:disabled) {
+  background: var(--step-pressed);
 }
 .step:disabled {
   opacity: 0.3;
 }
+.step-arrows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.arrow {
+  width: 30px;
+  height: 25px;
+  fill: var(--arrow);
+  stroke: var(--arrow);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
 
 .level-box {
-  text-align: center;
   padding: 8px 0;
 }
-.level {
-  font-size: clamp(48px, 16vw, 72px);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.level-bar {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 6px;
+  height: 36px;
+}
+.level-bar-small {
+  gap: 3px;
+  height: 10px;
+}
+.segment {
+  border: 1px solid;
+  border-radius: 6px;
+}
+.level-bar-small .segment {
+  border-radius: 3px;
 }
 .offline {
   color: var(--red);
   font-size: 18px;
-  margin-top: 4px;
+  margin-top: 12px;
+  text-align: center;
 }
 
 /* --- Asetukset --- */

@@ -27,7 +27,7 @@ Oikea mikseri ei ole kehityksen aikana saatavilla. Tee työ tässä järjestykse
 - **Kirjasto:** [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui) (npm). Se toimii selaimessa sellaisenaan: yhteys tehdään rxjs:n `webSocket`-toiminnolla ja selaimen omalla `WebSocket`-luokalla.
 - **Yhteys:** `const conn = new SoundcraftUI('10.10.1.1'); await conn.connect();`. Yhteyden tila saadaan observablesta `conn.status$`.
 - **Numerointi:** kirjaston julkiset metodit käyttävät 1-pohjaisia numeroita (`conn.aux(3).input(2)`). Mikserin tilan raaka-avaimet ovat 0-pohjaisia (`i.1.name` = kanava 2).
-- **Kanavan taso auxissa:** `conn.aux(a).input(ch)`, jossa on metodi `changeFaderLevelDB(±2)` ja observable `faderLevelDB$`.
+- **Kanavan taso auxissa:** `conn.aux(a).input(ch)`, jossa on metodi `changeFaderLevelDB(±dB)` ja observable `faderLevelDB$`.
 - **Auxin kokonaistaso:** `conn.master.aux(a)`, jossa samat `changeFaderLevelDB` ja `faderLevelDB$`.
 - **Nimet:** observable `name$` palauttaa oletusnimen (esim. "CH 5"), jos nimeä ei ole asetettu. Nimettömyys pitää siksi tarkistaa raa'asta tilasta, esimerkiksi `conn.store.state$`-observablesta avaimilla `i.<n>.name` ja `a.<n>.name`. Tyhjä merkkijono tarkoittaa nimetöntä.
 - **Stereolinkitys:** tilan avain `i.<n>.stereoIndex` (ja auxeille `a.<n>.stereoIndex`): `0` = parin ensimmäinen, `1` = parin toinen, `-1` = ei linkitetty. Kirjasto peilaa komennot automaattisesti linkitetylle parille, myös silloin kun sekä kanava että aux ovat stereoita.
@@ -140,7 +140,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 - Sen jälkeen tulevat tulokanavat mikserin järjestyksessä. Mukana ovat vain kanavat, joille on asetettu nimi. Mikserin oletusnimiä kuten "CH 5" ei lasketa. Linjatulot, efektipaluut ja soitin jätetään pois.
 - Stereolinkitetyt kanavat näkyvät yhtenä nappina. Nimen lopusta poistetaan L tai R, esimerkiksi "GTR L" → "GTR".
 - Linkittämättömät kanavat näkyvät erikseen, vaikka niiden nimessä olisi L tai R. Esimerkiksi "OH L" ja "OH R" ovat kaksi nappia.
-- Jokaisessa napissa näkyy kanavan nykyinen taso valitussa auxissa dB:nä. Kun taso on täysin alhaalla, näytetään "−∞".
+- Jokaisessa napissa näkyy kanavan nykyinen taso valitussa auxissa dB:nä. Kun taso on täysin alhaalla, näytetään "−∞". Lisäksi napissa on pieni tasopalkki, joka toimii samoin kuin säätönäkymän palkki.
 - Tasot ja nimet päivittyvät reaaliajassa, kun niitä muutetaan mikseristä tai toisesta laitteesta.
 - Nappia painamalla siirrytään kanavan säätönäkymään.
 
@@ -150,9 +150,13 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 
 **Hyväksymiskriteerit:**
 
-- Näkymässä on kanavan nimi, nykyinen taso isolla (dB), ▲- ja ▼-napit sekä Takaisin-nappi kanavalistaan.
-- Yksi painallus muuttaa tasoa 2 dB. Pitkä painallus ei toista säätöä.
+- Näkymässä on kanavan nimi, nykyinen taso palkkina, nostonappien rivi tason yläpuolella, laskunappien rivi sen alapuolella sekä Takaisin-nappi kanavalistaan.
+- Kummassakin rivissä on kolme nappia: vasen muuttaa tasoa 1 dB (yksi kolmio), keskimmäinen 3 dB (kaksi kolmiota) ja oikea 6 dB (kolme kolmiota).
+- Yksi painallus muuttaa tasoa kerran napin askeleen verran. Pitkä painallus ei toista säätöä.
 - Tasolla ei ole sovelluksen omaa ylärajaa. Raja on mikserin faderin maksimi.
+- Napeissa ei ole tekstejä: kolmiot riittävät. Napit ovat lähes mustia ja kolmiot vaaleanvihreitä.
+- Tasopalkki koostuu laatikoista vasemmalta oikealle. Pieni taso näkyy tummanvihreinä tyhjinä laatikoina. Tason kasvaessa laatikoita täyttyy enemmän, ja täytettyjen laatikoiden vihreä vaalenee oikealle mentäessä.
+- Kun taso nousee yli 0 dB:n, palkin väri muuttuu kohti punaista niin, että +10 dB:ssä palkki on kokonaan punainen. Punainen on vihreään sävyyn sopiva, ei perus punainen.
 - Näytetty taso päivitetään mikserin takaisin lähettämästä arvosta, ei napin painalluksesta.
 - Stereoparin ja stereoauxin säätö kohdistuu molempiin kanaviin.
 - Sama näkymä toimii myös "Koko monitori" -valinnalle.
@@ -169,7 +173,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 - Kosketusalueet ovat isoja, jotta ne osuvat kesken soiton.
 - Näyttö pysyy päällä, kun sovellus on auki (jos selain tukee Wake Lockia).
 - Näyttö on lukittu pystysuuntaan (manifestissa).
-- Puhelin värähtää kevyesti jokaisesta ▲- ja ▼-painalluksesta (jos selain tukee värinää).
+- Puhelin värähtää kevyesti jokaisesta tason nosto- ja laskupainalluksesta (jos selain tukee värinää).
 - Tuplanapautus ei zoomaa näkymää, eikä sivu vieri tai pomppaa vahingossa.
 - Sovelluksen kieli on suomi.
 

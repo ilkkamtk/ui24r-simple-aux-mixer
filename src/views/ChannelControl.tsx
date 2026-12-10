@@ -5,9 +5,14 @@ import { auxMasterLevel, channelAuxLevel, channelName, formatLevel, MASTER_ID } 
 import { vibrateTap } from '../platform/device'
 import { goBack } from '../router'
 import { Button, Header } from '../ui/components'
+import { LevelBar } from '../ui/LevelBar'
 
-/** Yhden painalluksen muutos desibeleinä. */
-const STEP_DB = 2
+/** Napit vasemmalta oikealle: askel desibeleinä ja kolmioiden määrä. */
+const STEPS = [
+  { db: 1, arrows: 1 },
+  { db: 3, arrows: 2 },
+  { db: 6, arrows: 3 },
+] as const
 
 export function ChannelControl({ id }: { id: string }) {
   const { controller, aux } = useMixer()
@@ -21,7 +26,7 @@ export function ChannelControl({ id }: { id: string }) {
 
   const name = isMaster ? 'Koko monitori' : channelName(state, channel)
   // Taso tulee aina mikserin takaisin lähettämästä arvosta.
-  const level = formatLevel(isMaster ? auxMasterLevel(state, aux) : channelAuxLevel(state, aux, channel))
+  const raw = isMaster ? auxMasterLevel(state, aux) : channelAuxLevel(state, aux, channel)
   const enabled = status === 'connected'
 
   const change = (deltaDB: number) => {
@@ -34,12 +39,27 @@ export function ChannelControl({ id }: { id: string }) {
     <div className="screen screen-fixed">
       <Header title={name} />
       <main className="control">
-        <StepButton label="▲" ariaLabel="Nosta 2 dB" disabled={!enabled} onPress={() => change(STEP_DB)} />
-        <div className="level-box" aria-live="polite" aria-label={`Taso ${level}`}>
-          <div className="level">{level}</div>
+        <div className="step-row">
+          {STEPS.map(({ db, arrows }) => (
+            <StepButton key={db} direction="up" db={db} arrows={arrows} disabled={!enabled} onPress={() => change(db)} />
+          ))}
+        </div>
+        <div className="level-box">
+          <LevelBar value={raw} valueText={formatLevel(raw)} />
           {!enabled && <div className="offline">Ei yhteyttä mikseriin</div>}
         </div>
-        <StepButton label="▼" ariaLabel="Laske 2 dB" disabled={!enabled} onPress={() => change(-STEP_DB)} />
+        <div className="step-row">
+          {STEPS.map(({ db, arrows }) => (
+            <StepButton
+              key={db}
+              direction="down"
+              db={db}
+              arrows={arrows}
+              disabled={!enabled}
+              onPress={() => change(-db)}
+            />
+          ))}
+        </div>
         <Button label="Takaisin" onClick={goBack} />
       </main>
     </div>
@@ -58,8 +78,9 @@ function MissingView() {
 }
 
 interface StepButtonProps {
-  label: string
-  ariaLabel: string
+  direction: 'up' | 'down'
+  db: number
+  arrows: number
   disabled: boolean
   onPress: () => void
 }
@@ -69,7 +90,8 @@ interface StepButtonProps {
  * aina yksi askel: pitkä painallus ei toista säätöä. Näppäimistöllä toimii
  * Enter/välilyönti (click ilman osoitinta).
  */
-function StepButton({ label, ariaLabel, disabled, onPress }: StepButtonProps) {
+function StepButton({ direction, db, arrows, disabled, onPress }: StepButtonProps) {
+  const up = direction === 'up'
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return
     onPress()
@@ -78,7 +100,7 @@ function StepButton({ label, ariaLabel, disabled, onPress }: StepButtonProps) {
     <button
       type="button"
       className="step"
-      aria-label={ariaLabel}
+      aria-label={`${up ? 'Nosta' : 'Laske'} ${db} dB`}
       disabled={disabled}
       onPointerDown={onPointerDown}
       onClick={(e) => {
@@ -86,7 +108,13 @@ function StepButton({ label, ariaLabel, disabled, onPress }: StepButtonProps) {
         if (e.detail === 0) onPress()
       }}
       onContextMenu={(e) => e.preventDefault()}>
-      {label}
+      <span className="step-arrows" aria-hidden="true">
+        {Array.from({ length: arrows }, (_, i) => (
+          <svg key={i} viewBox="0 0 24 20" className="arrow">
+            <polygon points={up ? '12,2 22,18 2,18' : '2,2 22,2 12,18'} />
+          </svg>
+        ))}
+      </span>
     </button>
   )
 }

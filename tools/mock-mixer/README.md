@@ -6,7 +6,7 @@ Ei ole osa sovellusta.
 ```bash
 cd tools/mock-mixer
 npm install
-node mock-mixer.js            # portti 8080, snapshot ../../ui24r-bandi-snapshot.json
+node mock-mixer.js            # portti 8080, snapshot ui24r-bandi-snapshot.json
 node mock-mixer.js 9000 oma-snapshot.json
 ```
 

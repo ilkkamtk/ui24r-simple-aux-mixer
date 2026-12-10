@@ -5,8 +5,8 @@
  * Käyttö:
  *   node mock-mixer.js [portti] [snapshot.json]
  *
- * Oletukset: portti 8080, snapshot ../../ui24r-bandi-snapshot.json
- * (projektin juuressa oleva tiedosto).
+ * Oletukset: portti 8080, snapshot ui24r-bandi-snapshot.json
+ * (tämän skriptin kanssa samassa kansiossa).
  *
  * Protokolla:
  *   - Jokaisen viestin alussa on "3:::". Yksi viesti voi sisältää useita
@@ -26,7 +26,7 @@ const HEADER_KEYS = new Set(['LOCAL', 'firmware', 'flavour', 'model', 'schema', 
 
 const here = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.argv[2] ?? 8080);
-const snapshotPath = resolve(process.argv[3] ?? resolve(here, '../../ui24r-bandi-snapshot.json'));
+const snapshotPath = resolve(process.argv[3] ?? resolve(here, 'ui24r-bandi-snapshot.json'));
 
 if (!Number.isInteger(port) || port <= 0 || port > 65535) {
   console.error(`Virheellinen portti: ${process.argv[2]}`);

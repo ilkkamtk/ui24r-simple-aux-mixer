@@ -32,9 +32,13 @@ seuraavalla avauskerralla.
   punainen = ei yhteyttä. Katkennut yhteys palautuu automaattisesti. Kun yhteyttä ei ole,
   yhdistämisen voi keskeyttää ja käynnistää uudelleen. Kun yhteys on auki, keskeytys ei ole käytössä.
 - Oma monitori (aux) valitaan kerran. Stereolinkitetyt auxit näkyvät yhtenä rivinä.
-- Kanavalistassa ovat "Koko monitori" ja mikserissä nimetyt tulokanavat sekä niiden tasot dB:nä.
+- Kanavalistassa ovat "Koko monitori" ja mikserissä nimetyt tulokanavat sekä niiden tasot dB:nä ja
+  pienenä tasopalkkina.
   Stereoparit näkyvät yhtenä nappina.
-- Säätönäkymässä ▲ ja ▼ muuttavat tasoa 2 dB, ja puhelin värähtää kevyesti (jos selain tukee).
+- Säätönäkymässä on nosto- ja laskurivi, kummassakin kolme nappia: 1 dB (▲), 3 dB (▲▲) ja 6 dB (▲▲▲).
+  Rivien välissä oleva laatikkopalkki näyttää tason. Se on vihreä 0 dB:iin asti ja muuttuu siitä
+  kohti punaista niin, että +10 dB:ssä se on kokonaan punainen.
+  Puhelin värähtää kevyesti (jos selain tukee).
   Näytetty taso tulee aina mikserin takaisin lähettämästä arvosta. Selaimen takaisin-ele palaa
   kanavalistaan.
 - Lavakäyttöön: tumma teema, isot napit, näyttö pysyy päällä (jos selain tukee), pystysuunta, eikä
@@ -52,7 +56,7 @@ npm run dev          # http://localhost:5173/ui24r-simple-aux-mixer/
 ### Kehitys ilman mikseriä
 
 `tools/mock-mixer/` sisältää valemikserin, joka jäljittelee Ui24R:n protokollaa. Alkutila luetaan
-tiedostosta `ui24r-bandi-snapshot.json`.
+tiedostosta `tools/mock-mixer/ui24r-bandi-snapshot.json`.
 
 ```bash
 cd tools/mock-mixer
