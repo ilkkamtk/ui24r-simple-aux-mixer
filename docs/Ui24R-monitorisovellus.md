@@ -111,7 +111,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 - IP-osoitteen voi vaihtaa asetuksista, ja se tallennetaan laitteelle. Kenttään voi kirjoittaa myös portin (`osoite:portti`). Kenttä ei näy päänäkymässä.
 - Yhteyden tila näkyy pienenä pallona yläkulmassa: vihreä = yhdistetty, keltainen = yhdistetään, punainen = ei yhteyttä.
 - Katkenneen yhteyden jälkeen sovellus yrittää yhdistää uudelleen loputtomasti muutaman sekunnin välein.
-- Käyttäjä voi keskeyttää uudelleenyhdistämisen ja käynnistää sen uudelleen.
+- Käyttäjä voi keskeyttää uudelleenyhdistämisen ja käynnistää sen uudelleen. Kun yhteys on auki, asetusten keskeytysnappi ei ole käytössä.
 - Kun sovellus palaa taustalta, yhteys tarkistetaan ja muodostetaan tarvittaessa uudelleen.
 - Kun yhteyttä ei ole, säätönapit eivät ole käytössä.
 - Jos yhteys ei onnistu, asetuksissa näkyy lyhyt vihje: tarkista, että puhelin on mikserin WLANissa, ja että selain on saanut luvan lähiverkon käyttöön.

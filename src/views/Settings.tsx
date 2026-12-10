@@ -87,6 +87,8 @@ export function Settings() {
         <Button
           label={paused ? 'Yhdistä' : 'Keskeytä yhdistäminen'}
           onClick={() => (paused ? controller.start() : controller.stop())}
+          // Yhteyden ollessa auki keskeytettävää uudelleenyhdistämistä ei ole.
+          disabled={status === 'connected'}
         />
       </main>
     </div>

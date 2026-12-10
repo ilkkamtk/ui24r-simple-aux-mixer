@@ -19,7 +19,7 @@ Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](doc
 | `src/views/ChannelList.tsx` | Kanavalista ("Koko monitori" + nimetyt tulokanavat). Ohjaa monitorin valintaan, jos auxia ei ole valittu. |
 | `src/views/ChannelControl.tsx` | Säätönäkymä, ▲/▼ 2 dB. `id` = 1-pohjainen kanava tai `koko` (= auxin kokonaistaso). |
 | `src/views/SelectAux.tsx` | Monitorin (auxin) valinta. |
-| `src/views/Settings.tsx` | Mikserin osoite (`IP[:portti]`), monitorin vaihto, yhdistämisen keskeytys, yhteysvihje. |
+| `src/views/Settings.tsx` | Mikserin osoite (`IP[:portti]`), monitorin vaihto, yhdistämisen keskeytys (pois käytöstä, kun yhteys on auki), yhteysvihje. |
 | `src/mixer/mixer-controller.ts` | Yhteys ja mikseriltä saapuva tila. Ei riipu Reactista eikä DOMista. |
 | `src/mixer/selectors.ts` | Puhtaat funktiot: auxit, kanavat, stereoparit, dB-muotoilu. |
 | `src/mixer/MixerProvider.tsx`, `mixer-hooks.ts` | React-konteksti, asetusten lataus, `visibilitychange`-käsittely. |
@@ -70,7 +70,9 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
 4. **rxjs:ää ei asenneta.** Kirjasto sisältää sen omassa bundlessaan, ja sen tyypit jäävät ratkaisematta.
    `mixer-controller.ts` kuvaa tarvittavan `subscribe`-rajapinnan paikallisesti.
 5. **Uudelleenyhdistys:** kirjasto yrittää itse 2 s välein loputtomasti. Kun sivu tulee taas näkyviin,
-   yhteys muodostetaan uudelleen, jos se ei ole auki tai sivu oli piilossa yli 5 s.
+   yhteys muodostetaan uudelleen, jos se ei ole auki tai sivu oli piilossa yli 5 s. Keskeytys koskee vain
+   yhdistämistä ja uudelleenyrityksiä: kun yhteys on auki, asetusten keskeytysnappi on pois käytöstä,
+   ja muiden näkymien yhteysilmoitus on piilossa.
 6. **Mikserin osoitteen pitää olla IP-osoite** (tai `localhost`). Chrome sallii HTTPS-sivulta `ws://`-yhteyden
    vain suoraan yksityiseen IP-osoitteeseen, ja ensimmäisellä kerralla se kysyy lähiverkon käyttölupaa.
    Asetuksissa domain-nimeä ei siksi hyväksytä. Safari todennäköisesti estää yhteyden, mikä hyväksytään.
