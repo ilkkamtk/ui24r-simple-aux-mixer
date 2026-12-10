@@ -6,7 +6,9 @@ PWA (Vite, React, TypeScript), jolla bändin jäsen säätää omaa monitorimiks
 GitHub Pagesiin ja toimii asennuksen jälkeen ilman internetiä.
 
 - Ensisijainen kohde: Android ja Chrome.
-- iPhone ja Safari ovat mukana "jos toimii" -periaatteella. Niitä varten ei tehdä erityisratkaisuja.
+- **Toistaiseksi sovellus toimii vain Androidilla.** iOS ei salli yhteyttä: kaikki iOS:n selaimet (myös
+  Chrome) käyttävät WebKitiä, joka estää HTTPS-sivulta `ws://`-yhteyden. iOS:ää varten ei tehdä
+  erityisratkaisuja, mutta mitään ei myöskään rikota siellä tarpeettomasti.
 
 Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](docs/Ui24R-monitorisovellus.md).
 
@@ -75,7 +77,7 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
    ja muiden näkymien yhteysilmoitus on piilossa.
 6. **Mikserin osoitteen pitää olla IP-osoite** (tai `localhost`). Chrome sallii HTTPS-sivulta `ws://`-yhteyden
    vain suoraan yksityiseen IP-osoitteeseen, ja ensimmäisellä kerralla se kysyy lähiverkon käyttölupaa.
-   Asetuksissa domain-nimeä ei siksi hyväksytä. Safari todennäköisesti estää yhteyden, mikä hyväksytään.
+   Asetuksissa domain-nimeä ei siksi hyväksytä. iOS (WebKit) estää yhteyden kokonaan, mikä hyväksytään toistaiseksi.
    Kentässä on `inputMode="url"`, ei `decimal`: suomenkielisessä desimaalinäppäimistössä on vain pilkku eikä
    kaksoispistettä. Varmuuden vuoksi pilkut muutetaan pisteiksi (`normalizeAddress`).
 7. **Hash-reititys ja historia:** käynnistyessä historia nollataan kanavalistaan (`initRouter`), joten

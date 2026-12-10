@@ -4,7 +4,7 @@
 
 Rakenna PWA-sovellus (Vite, React, TypeScript), jolla bändin jäsen säätää omaa monitorimiksiään Soundcraft Ui24R -digimikseristä puhelimen selaimella. Sovellus kommunikoi **suoraan mikserin kanssa** WebSocketilla. Taustapalvelinta ei ole. Sovellus jaetaan staattisena sivuna GitHub Pagesista (HTTPS). Käyttäjä avaa sen kerran, lisää sen kotinäytölle, ja sen jälkeen sovelluksen pitää toimia **ilman internetyhteyttä**, koska mikserin WLANissa ei ole internetiä.
 
-Ensisijainen kohde on Android ja Chrome. iPhone ja Safari ovat mukana "jos toimii" -periaatteella: älä tee iOS:lle erityisratkaisuja tai kiertoteitä, mutta älä myöskään riko mitään iOS:llä tarpeettomasti.
+Kohde on Android ja Chrome. **Toistaiseksi sovellus toimii vain Androidilla:** iOS ei salli yhteyttä mikseriin, koska kaikki iOS:n selaimet (myös Chrome) käyttävät WebKitiä, joka estää HTTPS-sivulta salaamattoman `ws://`-yhteyden. Älä tee iOS:lle erityisratkaisuja tai kiertoteitä, mutta älä myöskään riko mitään iOS:llä tarpeettomasti.
 
 ### Projektin lähtötilanne
 
@@ -38,7 +38,7 @@ Oikea mikseri ei ole kehityksen aikana saatavilla. Tee työ tässä järjestykse
 
 - **PWA:** `vite-plugin-pwa`. Service worker tallentaa kaikki sovelluksen tiedostot välimuistiin, jotta sovellus aukeaa ilman internetiä. Päivitykset otetaan käyttöön automaattisesti, kun nettiyhteys on saatavilla.
 - **Manifest:** nimi, kuvakkeet, `display: "standalone"`, `orientation: "portrait"` ja tummat `theme_color`- ja `background_color`-arvot.
-- **HTTPS-sivulta `ws://`-yhteys:** Chrome sallii `https://`-sivulta `ws://`-yhteyden, kun kohde on suoraan yksityinen IP-osoite (esim. `10.10.1.1`). Ensimmäisellä kerralla Chrome kysyy lähiverkon käyttölupaa. Älä käytä mikserin osoitteena domain-nimeä, koska silloin yhteys estetään. Safari todennäköisesti estää yhteyden kokonaan, mikä hyväksytään.
+- **HTTPS-sivulta `ws://`-yhteys:** Chrome sallii `https://`-sivulta `ws://`-yhteyden, kun kohde on suoraan yksityinen IP-osoite (esim. `10.10.1.1`). Ensimmäisellä kerralla Chrome kysyy lähiverkon käyttölupaa. Älä käytä mikserin osoitteena domain-nimeä, koska silloin yhteys estetään. iOS (WebKit) estää yhteyden kokonaan, mikä hyväksytään toistaiseksi.
 - **Tallennus laitteelle:** `localStorage` (IP-osoite ja valittu aux).
 - **Näyttö päällä:** Screen Wake Lock API (`navigator.wakeLock.request('screen')`). Lukko vapautuu, kun sivu menee taustalle, joten pyydä se uudelleen `visibilitychange`-tapahtumassa. Tarkista tuki ennen käyttöä.
 - **Värinä:** Vibration API (`navigator.vibrate`). Tarkista tuki ennen käyttöä. iPhone ei tue sitä, ja se hyväksytään.

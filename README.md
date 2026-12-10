@@ -7,8 +7,9 @@ WLANissa ilman internetiä.
 
 Sovellus on osoitteessa **<https://ilkkamtk.github.io/ui24r-simple-aux-mixer/>**.
 
-Ensisijainen kohde on Android ja Chrome. iPhone ja Safari ovat mukana "jos toimii" -periaatteella:
-Safari todennäköisesti estää yhteyden mikseriin.
+> **Toistaiseksi sovellus toimii vain Androidilla (Chrome).** iOS ei salli yhteyttä mikseriin:
+> kaikki iPhonen selaimet, myös iPhonen Chrome, käyttävät Safarin selainmoottoria, joka estää
+> HTTPS-sivulta salaamattoman `ws://`-yhteyden. Sovellus aukeaa iPhonella, mutta ei saa yhteyttä.
 
 Tehty Vitellä, Reactilla ja TypeScriptillä. Mikseriä ohjataan
 [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui)-kirjastolla.
