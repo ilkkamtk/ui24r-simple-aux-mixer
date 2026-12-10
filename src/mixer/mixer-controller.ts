@@ -9,7 +9,7 @@
  *   oma `store.state$` päivittyy myös lähtevistä komennoista, jolloin näytetty
  *   taso ei olisi mikserin vahvistama.
  *
- * Tiedosto ei riipu React Nativesta, joten sen voi testata Nodella.
+ * Tiedosto ei riipu Reactista eikä DOMista, joten sen voi testata Nodella.
  */
 import { ConnectionStatus, SoundcraftUI } from 'soundcraft-ui-connection';
 import type { MixerState } from './selectors';

@@ -2,12 +2,14 @@
 
 ## Prompti agentille
 
-Rakenna React Native -sovellus (Expo, TypeScript), jolla bändin jäsen säätää omaa monitorimiksiään Soundcraft Ui24R -digimikseristä puhelimella. Sovellus kommunikoi **suoraan mikserin kanssa** WebSocketilla. Palvelinta ei ole, eikä sovellus tarvitse internetyhteyttä. Kohdealustat ovat **Android ja iOS**.
+Rakenna PWA-sovellus (Vite, React, TypeScript), jolla bändin jäsen säätää omaa monitorimiksiään Soundcraft Ui24R -digimikseristä puhelimen selaimella. Sovellus kommunikoi **suoraan mikserin kanssa** WebSocketilla. Taustapalvelinta ei ole. Sovellus jaetaan staattisena sivuna GitHub Pagesista (HTTPS). Käyttäjä avaa sen kerran, lisää sen kotinäytölle, ja sen jälkeen sovelluksen pitää toimia **ilman internetyhteyttä**, koska mikserin WLANissa ei ole internetiä.
+
+Ensisijainen kohde on Android ja Chrome. iPhone ja Safari ovat mukana "jos toimii" -periaatteella: älä tee iOS:lle erityisratkaisuja tai kiertoteitä, mutta älä myöskään riko mitään iOS:llä tarpeettomasti.
 
 ### Projektin lähtötilanne
 
-- Projekti on jo alustettu komennolla `npx create-expo-app@latest` (oletuspohja: TypeScript ja expo-router). Git-repo on myös valmiina. **Älä aja `create-expo-app`- tai `git init` -komentoja**, vaan työskentele olemassa olevassa rakenteessa.
-- Navigointi tehdään expo-routerilla (tiedostopohjainen reititys `app/`-kansiossa). Poista pohjan esimerkkinäkymät ennen kuin aloitat, esimerkiksi pohjan omalla `npm run reset-project`-skriptillä, jos se on saatavilla.
+- Käyttäjä alustaa projektin ja git-repon itse komennolla `npm create vite@latest` (pohja `react-ts`). **Älä alusta projektia tai repoa uudelleen**, vaan työskentele olemassa olevassa rakenteessa.
+- Poista Viten esimerkkisisältö ennen kuin aloitat.
 - Valemikseri sijoitetaan kansioon `tools/mock-mixer/`, jossa on oma `package.json`, jotta sen riippuvuudet eivät sekoitu sovelluksen riippuvuuksiin.
 - **Älä tee committeja äläkä pushaa.** Käyttäjä hoitaa versionhallinnan itse. Kerro jokaisen valmiin vaiheen lopuksi lyhyesti, mitä muuttui, jotta käyttäjä voi committaa.
 
@@ -16,12 +18,13 @@ Rakenna React Native -sovellus (Expo, TypeScript), jolla bändin jäsen säätä
 Oikea mikseri ei ole kehityksen aikana saatavilla. Tee työ tässä järjestyksessä:
 
 1. Rakenna **valemikseri** (ks. osio "Kehitystyökalu: valemikseri").
-2. Tee yhteyskokeilu: yhdistä sovellus valemikseriin ja näytä kanavanimet ruudulla. Varmista näin, että kirjasto toimii React Nativessa, ennen kuin rakennat käyttöliittymää.
+2. Tee yhteyskokeilu: yhdistä sovellus valemikseriin ja näytä kanavanimet ruudulla.
 3. Toteuta käyttäjätarinat järjestyksessä.
+4. Lisää GitHub Pages -julkaisu (ks. "Julkaisu").
 
 ### Tekninen pohja
 
-- **Kirjasto:** [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui) (npm). Sillä ei ole ajonaikaisia riippuvuuksia. Yhteys tehdään rxjs:n `webSocket`-toiminnolla ja globaalilla `WebSocket`-luokalla, joka on valmiina React Nativessa. Kirjaston käyttöä React Nativessa ei ole varmistettu, joten testaa se ensimmäisenä. Tarvittaessa konstruktorille voi antaa oman WebSocket-luokan (`webSocketCtor`).
+- **Kirjasto:** [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui) (npm). Se toimii selaimessa sellaisenaan: yhteys tehdään rxjs:n `webSocket`-toiminnolla ja selaimen omalla `WebSocket`-luokalla.
 - **Yhteys:** `const conn = new SoundcraftUI('10.10.1.1'); await conn.connect();`. Yhteyden tila saadaan observablesta `conn.status$`.
 - **Numerointi:** kirjaston julkiset metodit käyttävät 1-pohjaisia numeroita (`conn.aux(3).input(2)`). Mikserin tilan raaka-avaimet ovat 0-pohjaisia (`i.1.name` = kanava 2).
 - **Kanavan taso auxissa:** `conn.aux(a).input(ch)`, jossa on metodi `changeFaderLevelDB(±2)` ja observable `faderLevelDB$`.
@@ -31,15 +34,15 @@ Oikea mikseri ei ole kehityksen aikana saatavilla. Tee työ tässä järjestykse
 - **Matrix-väylät:** Ui24R:ssä aux-paikan voi vaihtaa matrix-väyläksi. Jätä matrix-väyläksi vaihdetut paikat pois aux-listasta.
 - **Ui24R:n kanavat:** näytetään vain tulokanavat (`i`). Linjatulot (`l`), efektipaluut (`f`), soitin (`p`) ja muut jätetään pois.
 
-### Alustakohtaiset asetukset
+### Selainta koskevat asiat
 
-- **Android:** salli salaamaton liikenne (`usesCleartextTraffic: true`) `expo-build-properties`-lisäosalla, koska yhteys on `ws://`.
-- **iOS:** lisää `NSLocalNetworkUsageDescription` (lähiverkon käyttölupa, suomeksi) ja `NSAppTransportSecurity` → `NSAllowsLocalNetworking: true`.
-- **Näyttö päällä:** `expo-keep-awake`.
-- **Haptinen palaute:** `expo-haptics`.
-- **Tallennus laitteelle:** esimerkiksi `@react-native-async-storage/async-storage` (IP-osoite ja valittu aux).
-- **Taustalta palaaminen:** kuuntele `AppState`-tapahtumia ja yhdistä uudelleen, kun sovellus palaa etualalle.
-- **Näytön suunta:** vain pysty (`orientation: "portrait"`).
+- **PWA:** `vite-plugin-pwa`. Service worker tallentaa kaikki sovelluksen tiedostot välimuistiin, jotta sovellus aukeaa ilman internetiä. Päivitykset otetaan käyttöön automaattisesti, kun nettiyhteys on saatavilla.
+- **Manifest:** nimi, kuvakkeet, `display: "standalone"`, `orientation: "portrait"` ja tummat `theme_color`- ja `background_color`-arvot.
+- **HTTPS-sivulta `ws://`-yhteys:** Chrome sallii `https://`-sivulta `ws://`-yhteyden, kun kohde on suoraan yksityinen IP-osoite (esim. `10.10.1.1`). Ensimmäisellä kerralla Chrome kysyy lähiverkon käyttölupaa. Älä käytä mikserin osoitteena domain-nimeä, koska silloin yhteys estetään. Safari todennäköisesti estää yhteyden kokonaan, mikä hyväksytään.
+- **Tallennus laitteelle:** `localStorage` (IP-osoite ja valittu aux).
+- **Näyttö päällä:** Screen Wake Lock API (`navigator.wakeLock.request('screen')`). Lukko vapautuu, kun sivu menee taustalle, joten pyydä se uudelleen `visibilitychange`-tapahtumassa. Tarkista tuki ennen käyttöä.
+- **Värinä:** Vibration API (`navigator.vibrate`). Tarkista tuki ennen käyttöä. iPhone ei tue sitä, ja se hyväksytään.
+- **Taustalta palaaminen:** kuuntele `visibilitychange`-tapahtumaa ja tarkista yhteys, kun sivu tulee taas näkyviin.
 
 ### Yleiset periaatteet
 
@@ -47,13 +50,14 @@ Oikea mikseri ei ole kehityksen aikana saatavilla. Tee työ tässä järjestykse
 - Vain tumma teema.
 - Isot kosketusalueet, koska sovellusta käytetään kesken soiton pimeällä lavalla.
 - Näytetty taso tulee aina mikserin takaisin lähettämästä arvosta, ei napin painalluksesta.
-- Pidä sovellus pienenä ja yksinkertaisena. Älä lisää ominaisuuksia, joita tarinoissa ei pyydetä.
+- Pidä sovellus pienenä ja yksinkertaisena. Älä lisää ominaisuuksia, joita tarinoissa ei pyydetä. Raskaita UI-kirjastoja ei tarvita.
 
 ### Kehitystyökalu: valemikseri
 
-Erillinen Node.js-skripti (TypeScript tai JavaScript, `ws`-kirjasto) omassa kansiossaan, esim. `tools/mock-mixer/`. Se ei ole osa sovellusta. Skripti jäljittelee Ui24R:n WebSocket-protokollaa niin, että sovelluksen voi kehittää ja testata kokonaan ilman mikseriä.
+Erillinen Node.js-skripti (TypeScript tai JavaScript, `ws`-kirjasto) kansiossa `tools/mock-mixer/`. Se ei ole osa sovellusta. Skripti jäljittelee Ui24R:n WebSocket-protokollaa niin, että sovelluksen voi kehittää ja testata kokonaan ilman mikseriä.
 
 **Protokolla** (tarkistettu `soundcraft-ui-connection`-kirjaston lähdekoodista):
+
 - Asiakas yhdistää osoitteeseen `ws://<host>[:port]/`.
 - Jokaisen viestin alussa on `3:::` molempiin suuntiin. Yksi viesti voi sisältää useita rivejä `\n`-merkillä erotettuina.
 - `SETD^<avain>^<numero>` = numeroarvo, esim. `SETD^i.12.aux.2.value^0.5`.
@@ -61,6 +65,7 @@ Erillinen Node.js-skripti (TypeScript tai JavaScript, `ws`-kirjasto) omassa kans
 - Asiakas lähettää säännöllisesti viestin `ALIVE` (prefiksin kanssa `3:::ALIVE`). Se ohitetaan.
 
 **Toiminta:**
+
 1. Lukee käynnistyessään alkutilan snapshot-tiedostosta `ui24r-bandi-snapshot.json`. Tiedosto on Ui24R:n Offline File -muodossa: litteä JSON-objekti, jossa avaimet ovat pisteillä erotettuja polkuja (esim. `"i.0.name": "Bassari"`). Ohita avain `LOCAL` ja otsakeavaimet (`firmware`, `model` jne.).
 2. Kun asiakas yhdistää, lähettää koko tilan: numerot `SETD`-riveinä ja tekstit `SETS`-riveinä. Rivejä voi niputtaa useita samaan viestiin.
 3. Kun asiakas lähettää `SETD`- tai `SETS`-rivin, päivittää tilan ja lähettää rivin kaikille yhdistetyille asiakkaille, myös lähettäjälle.
@@ -69,18 +74,28 @@ Erillinen Node.js-skripti (TypeScript tai JavaScript, `ws`-kirjasto) omassa kans
 
 **Sovelluksen kannalta:** IP-kenttään on voitava kirjoittaa myös portti (`192.168.1.20:8080`). Kirjasto muodostaa osoitteen muodossa `ws://${targetIP}`, joten portti toimii suoraan.
 
-| Testausympäristö | Osoite sovelluksessa |
-|---|---|
-| Puhelin samassa WLANissa | tietokoneen IP, esim. `192.168.1.20:8080` |
-| Android-emulaattori | `10.0.2.2:8080` |
-| iOS-simulaattori | `localhost:8080` |
+| Testausympäristö                         | Sovelluksen osoite        | Mikserin osoite sovelluksessa |
+| ---------------------------------------- | ------------------------- | ----------------------------- |
+| Selain samalla koneella                  | `http://localhost:5173`   | `localhost:8080`              |
+| Puhelin samassa WLANissa (Vite `--host`) | `http://<koneen IP>:5173` | `<koneen IP>:8080`            |
+| Julkaistu versio puhelimessa             | GitHub Pages (HTTPS)      | `<koneen IP>:8080`            |
+
+Huomaa: tavallisen HTTP-osoitteen kautta (ei localhost) service worker ja Wake Lock eivät toimi. Testaa ne julkaistulla HTTPS-versiolla tai `vite preview` -komennolla localhostissa.
 
 **Testattavat tilanteet valemikserillä:**
+
 - Yhteyden katkeaminen ja palautuminen: pysäytä ja käynnistä valemikseri uudelleen.
 - Kahden laitteen yhtäaikainen säätö: kahden asiakkaan pitää nähdä toistensa muutokset.
 - Stereoparien peilaus: GTR-, Hammond- ja KB-parin molempien kanavien pitää muuttua samalla painalluksella.
+- Julkaistu HTTPS-versio puhelimessa yhdistää valemikseriin, joka on yksityisessä IP-osoitteessa. Tämä on sama tilanne kuin keikalla mikserin kanssa.
 
-Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mittaridataa. Valemikserin ei tarvitse jäljitellä niitä, mutta sovelluksen pitää sietää niitä. Kirjasto suodattaa ne itse.
+Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mittaridataa. Valemikserin ei tarvitse jäljitellä niitä. Kirjasto suodattaa ne itse.
+
+### Julkaisu
+
+- GitHub Pages GitHub Actions -työnkulun kautta (`.github/workflows/`): työnkulku kääntää sovelluksen ja julkaisee sen jokaisen `main`-haaraan tehdyn pushin jälkeen.
+- Aseta Viten `base` repon nimen mukaiseksi (`/<repo>/`), ja varmista, että manifest, service worker ja kuvakkeet käyttävät samaa polkua.
+- Kerro käyttäjälle, mitkä asetukset GitHubissa pitää kytkeä päälle (Pages → Source: GitHub Actions).
 
 ---
 
@@ -91,6 +106,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 **Käyttäjänä** haluan, että sovellus yhdistää mikseriin automaattisesti käynnistyessään, **jotta** pääsen säätämään monitoriani heti.
 
 **Hyväksymiskriteerit:**
+
 - Sovellus yhdistää käynnistyessään oletusosoitteeseen `10.10.1.1` (Ui24R:n oma WLAN) tai asetuksiin tallennettuun osoitteeseen.
 - IP-osoitteen voi vaihtaa asetuksista, ja se tallennetaan laitteelle. Kenttään voi kirjoittaa myös portin (`osoite:portti`). Kenttä ei näy päänäkymässä.
 - Yhteyden tila näkyy pienenä pallona yläkulmassa: vihreä = yhdistetty, keltainen = yhdistetään, punainen = ei yhteyttä.
@@ -98,12 +114,14 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 - Käyttäjä voi keskeyttää uudelleenyhdistämisen ja käynnistää sen uudelleen.
 - Kun sovellus palaa taustalta, yhteys tarkistetaan ja muodostetaan tarvittaessa uudelleen.
 - Kun yhteyttä ei ole, säätönapit eivät ole käytössä.
+- Jos yhteys ei onnistu, asetuksissa näkyy lyhyt vihje: tarkista, että puhelin on mikserin WLANissa, ja että selain on saanut luvan lähiverkon käyttöön.
 
 ### Tarina 2: Oman auxin valinta
 
 **Käyttäjänä** haluan valita oman monitorilähtöni kerran, **jotta** sovellus säätää aina oikeaa monitoria.
 
 **Hyväksymiskriteerit:**
+
 - Ensimmäisellä käynnistyskerralla näytetään lista auxeista ja niiden nimet mikseristä. Listassa ovat vain auxit, joille on asetettu nimi.
 - Jos yhdelläkään auxilla ei ole nimeä, näytetään kaikki auxit numeroilla (esim. "AUX 1").
 - Stereolinkitetyt auxit näkyvät yhtenä rivinä, esimerkiksi "AUX 5–6 – Kalle". Säätö kohdistuu molempiin.
@@ -117,6 +135,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 **Käyttäjänä** haluan nähdä kanavat isoina nappeina, **jotta** löydän säädettävän kanavan nopeasti kesken keikan.
 
 **Hyväksymiskriteerit:**
+
 - Listan ensimmäisenä on "Koko monitori", joka säätää valitun auxin kokonaistasoa.
 - Sen jälkeen tulevat tulokanavat mikserin järjestyksessä. Mukana ovat vain kanavat, joille on asetettu nimi. Mikserin oletusnimiä kuten "CH 5" ei lasketa. Linjatulot, efektipaluut ja soitin jätetään pois.
 - Stereolinkitetyt kanavat näkyvät yhtenä nappina. Nimen lopusta poistetaan L tai R, esimerkiksi "GTR L" → "GTR".
@@ -130,6 +149,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 **Käyttäjänä** haluan nostaa ja laskea kanavan tasoa omassa monitorissani isoilla napeilla, **jotta** säätäminen onnistuu kesken soiton yhdellä vilkaisulla.
 
 **Hyväksymiskriteerit:**
+
 - Näkymässä on kanavan nimi, nykyinen taso isolla (dB), ▲- ja ▼-napit sekä Takaisin-nappi kanavalistaan.
 - Yksi painallus muuttaa tasoa 2 dB. Pitkä painallus ei toista säätöä.
 - Tasolla ei ole sovelluksen omaa ylärajaa. Raja on mikserin faderin maksimi.
@@ -137,15 +157,29 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 - Stereoparin ja stereoauxin säätö kohdistuu molempiin kanaviin.
 - Sama näkymä toimii myös "Koko monitori" -valinnalle.
 - Mute-nappia ei ole.
+- Selaimen takaisin-ele tai -nappi palaa kanavalistaan, ei sulje sovellusta.
 
 ### Tarina 5: Käytettävyys lavalla
 
 **Käyttäjänä** haluan, että sovellus toimii luotettavasti pimeällä lavalla, **jotta** voin käyttää sitä kesken keikan häiriöttä.
 
 **Hyväksymiskriteerit:**
+
 - Vain tumma teema.
 - Kosketusalueet ovat isoja, jotta ne osuvat kesken soiton.
-- Näyttö pysyy päällä, kun sovellus on auki.
-- Näyttö on lukittu pystysuuntaan.
-- Puhelin värähtää kevyesti jokaisesta ▲- ja ▼-painalluksesta.
+- Näyttö pysyy päällä, kun sovellus on auki (jos selain tukee Wake Lockia).
+- Näyttö on lukittu pystysuuntaan (manifestissa).
+- Puhelin värähtää kevyesti jokaisesta ▲- ja ▼-painalluksesta (jos selain tukee värinää).
+- Tuplanapautus ei zoomaa näkymää, eikä sivu vieri tai pomppaa vahingossa.
 - Sovelluksen kieli on suomi.
+
+### Tarina 6: Asennus ja toiminta ilman internetiä
+
+**Käyttäjänä** haluan lisätä sovelluksen puhelimen kotinäytölle kerran kotona, **jotta** se aukeaa keikalla mikserin WLANissa, jossa ei ole internetiä.
+
+**Hyväksymiskriteerit:**
+
+- Sovelluksen voi asentaa kotinäytölle (Chromen "Asenna sovellus" / "Lisää aloitusnäyttöön").
+- Asennettu sovellus aukeaa koko näytön tilassa ilman selaimen osoitepalkkia.
+- Kun sovellus on avattu kerran nettiyhteyden kanssa, se aukeaa ja toimii täysin ilman internetiä.
+- Kun nettiyhteys on taas saatavilla, sovellus päivittyy uusimpaan versioon automaattisesti.

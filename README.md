@@ -1,34 +1,52 @@
 # Monitorimikseri
 
-Puhelinsovellus, jolla bändin jäsen säätää omaa monitorimiksiään **Soundcraft Ui24R** -digimikseristä
-kesken keikan. Sovellus puhuu suoraan mikserin kanssa WebSocketilla. Palvelinta ei ole, eikä
-internetyhteyttä tarvita. Sovellus toimii Androidilla ja iOS:llä.
+Puhelimen selaimessa toimiva sovellus (PWA), jolla bändin jäsen säätää omaa monitorimiksiään
+**Soundcraft Ui24R** -digimikseristä kesken keikan. Sovellus puhuu suoraan mikserin kanssa
+WebSocketilla. Taustapalvelinta ei ole. Kun sovellus on asennettu kotinäytölle, se toimii mikserin
+WLANissa ilman internetiä.
 
-Tehty Expolla (SDK 58, TypeScript, expo-router). Mikseriä ohjataan
+Sovellus on osoitteessa **<https://ilkkamtk.github.io/ui24r-simple-aux-mixer/>**.
+
+Ensisijainen kohde on Android ja Chrome. iPhone ja Safari ovat mukana "jos toimii" -periaatteella:
+Safari todennäköisesti estää yhteyden mikseriin.
+
+Tehty Vitellä, Reactilla ja TypeScriptillä. Mikseriä ohjataan
 [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui)-kirjastolla.
+
+## Käyttöönotto puhelimessa
+
+1. **Kotona, kun netti on käytössä:** avaa sovelluksen osoite Chromessa ja valitse valikosta
+   "Asenna sovellus" tai "Lisää aloitusnäyttöön".
+2. **Keikalla:** yhdistä puhelin mikserin WLANiin ja avaa sovellus kotinäytöltä. Kun Chrome kysyy
+   lupaa lähiverkon käyttöön, salli se.
+3. **Ensimmäisellä kerralla:** valitse oma monitorisi listasta. Valinta tallentuu puhelimeen.
+
+Sovellus päivittyy automaattisesti, kun puhelimessa on taas nettiyhteys. Uusi versio näkyy
+seuraavalla avauskerralla.
 
 ## Ominaisuudet
 
 - Yhdistää mikseriin käynnistyessään. Oletusosoite on `10.10.1.1` eli Ui24R:n oma WLAN.
-  Osoitetta voi vaihtaa asetuksista, ja se tallentuu laitteelle.
+  Osoitetta voi vaihtaa asetuksista, ja se tallentuu laitteelle. Osoitteen pitää olla IP-osoite.
 - Yhteyden tila näkyy pallona yläkulmassa: vihreä = yhdistetty, keltainen = yhdistetään,
   punainen = ei yhteyttä. Katkennut yhteys palautuu automaattisesti, ja uudelleenyhdistämisen voi
   keskeyttää.
 - Oma monitori (aux) valitaan kerran. Stereolinkitetyt auxit näkyvät yhtenä rivinä.
 - Kanavalistassa ovat "Koko monitori" ja mikserissä nimetyt tulokanavat sekä niiden tasot dB:nä.
   Stereoparit näkyvät yhtenä nappina.
-- Säätönäkymässä ▲ ja ▼ muuttavat tasoa 2 dB, ja puhelin värähtää kevyesti. Näytetty taso tulee
-  aina mikserin takaisin lähettämästä arvosta.
-- Lavakäyttöön: tumma teema, isot napit, näyttö pysyy päällä ja on lukittu pystysuuntaan.
-  Käyttöliittymä on suomeksi.
+- Säätönäkymässä ▲ ja ▼ muuttavat tasoa 2 dB, ja puhelin värähtää kevyesti (jos selain tukee).
+  Näytetty taso tulee aina mikserin takaisin lähettämästä arvosta. Selaimen takaisin-ele palaa
+  kanavalistaan.
+- Lavakäyttöön: tumma teema, isot napit, näyttö pysyy päällä (jos selain tukee), pystysuunta, eikä
+  tuplanapautus zoomaa. Käyttöliittymä on suomeksi.
 
 Sovellus on tarkoitettu hienosäätöön. Lähtötasot asetetaan mikserin omalla käyttöliittymällä.
 
-## Aloitus
+## Kehitys
 
 ```bash
 npm install
-npx expo start
+npm run dev          # http://localhost:5173/ui24r-simple-aux-mixer/
 ```
 
 ### Kehitys ilman mikseriä
@@ -44,38 +62,42 @@ node mock-mixer.js        # portti 8080
 
 Kirjoita sovelluksen asetuksiin mikserin osoitteeksi:
 
-| Testausympäristö | Osoite |
-| --- | --- |
-| Puhelin samassa WLANissa | tietokoneen IP, esim. `192.168.1.20:8080` |
-| Android-emulaattori | `10.0.2.2:8080` |
-| iOS-simulaattori | `localhost:8080` |
+| Testausympäristö | Sovelluksen osoite | Mikserin osoite sovelluksessa |
+| --- | --- | --- |
+| Selain samalla koneella | `http://localhost:5173/ui24r-simple-aux-mixer/` | `localhost:8080` |
+| Puhelin samassa WLANissa (`npm run dev -- --host`) | `http://<koneen IP>:5173/ui24r-simple-aux-mixer/` | `<koneen IP>:8080` |
+| Julkaistu versio puhelimessa | GitHub Pages (HTTPS) | `<koneen IP>:8080` |
+
+Service worker ja Wake Lock toimivat vain HTTPS:llä tai localhostissa. Testaa ne julkaistulla
+versiolla tai komennoilla `npm run build && npm run preview`.
 
 Lisätietoja: [tools/mock-mixer/README.md](tools/mock-mixer/README.md).
 
-### Oikea mikseri ja buildit
-
-Expo Go riittää käyttöliittymän kehitykseen valemikseriä vasten. Oikeaan mikseriin yhdistäminen
-vaatii development buildin, koska natiiviasetukset tulevat voimaan vasta siinä. Asetukset ovat
-salaamaton `ws://`-liikenne Androidilla sekä lähiverkkolupa iOS:llä.
+### Tarkistukset
 
 ```bash
-npx eas-cli@latest build --profile development --platform android   # tai ios
+npm run lint
+npm run build        # sisältää tyyppitarkistuksen
 ```
 
-## Tarkistukset
+## Julkaisu
 
-```bash
-npx tsc --noEmit
-npx expo lint
-```
+GitHub Actions ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) kääntää sovelluksen
+ja julkaisee sen GitHub Pagesiin jokaisen `main`-haaraan tehdyn pushin jälkeen.
+
+Kertaluonteinen asetus GitHubissa: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Jos repon nimi muuttuu, päivitä `base` tiedostossa [vite.config.ts](vite.config.ts).
 
 ## Rakenne
 
 ```text
-src/app/            näkymät (expo-router)
+src/views/          näkymät: kanavalista, säätö, monitorin valinta, asetukset
 src/mixer/          yhteys mikseriin ja tilan käsittely
-src/storage/        asetukset laitteelle (AsyncStorage)
-src/ui/             teema ja yhteiset komponentit
+src/storage/        asetukset laitteelle (localStorage)
+src/platform/       Wake Lock ja värinä
+src/ui/             yhteiset komponentit
+public/             kuvakkeet
 tools/mock-mixer/   valemikseri kehitykseen
 docs/               vaatimusmäärittely ja käyttäjätarinat
 ```

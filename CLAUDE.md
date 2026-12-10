@@ -1,50 +1,60 @@
-@AGENTS.md
-
 # Monitorimikseri
 
-Expo-sovellus (SDK 58, TypeScript, expo-router), jolla bändin jäsen säätää omaa monitorimiksiään
-Soundcraft Ui24R -mikseristä. Sovellus puhuu **suoraan mikserille WebSocketilla**
-(`soundcraft-ui-connection`). Palvelinta ei ole, eikä internetyhteyttä tarvita. Alustat: Android ja iOS.
+PWA (Vite, React, TypeScript), jolla bändin jäsen säätää omaa monitorimiksiään Soundcraft Ui24R
+-mikseristä puhelimen selaimella. Sovellus puhuu **suoraan mikserille WebSocketilla**
+(`soundcraft-ui-connection`). Taustapalvelinta ei ole. Sovellus julkaistaan staattisena sivuna
+GitHub Pagesiin ja toimii asennuksen jälkeen ilman internetiä.
 
-Alkuperäinen vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](docs/Ui24R-monitorisovellus.md).
+- Ensisijainen kohde: Android ja Chrome.
+- iPhone ja Safari ovat mukana "jos toimii" -periaatteella. Niitä varten ei tehdä erityisratkaisuja.
+
+Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](docs/Ui24R-monitorisovellus.md).
 
 ## Rakenne
 
 | Polku | Sisältö |
 | --- | --- |
-| `src/app/index.tsx` | Kanavalista ("Koko monitori" + nimetyt tulokanavat). Ohjaa auxin valintaan, jos auxia ei ole valittu. |
-| `src/app/kanava/[id].tsx` | Säätönäkymä, ▲/▼ 2 dB. `id` = 1-pohjainen kanava tai `koko` (= auxin kokonaistaso). |
-| `src/app/valitse-aux.tsx` | Monitorin (auxin) valinta. |
-| `src/app/asetukset.tsx` | Mikserin osoite (`osoite[:portti]`), monitorin vaihto, yhdistämisen keskeytys. |
-| `src/mixer/mixer-controller.ts` | Yhteys ja mikseriltä saapuva tila. Ei riipu React Nativesta. |
+| `src/main.tsx`, `src/App.tsx` | Käynnistys, reitityksen alustus, näkymän valinta, Wake Lock. |
+| `src/router.ts` | Pieni hash-reititin (`#/`, `#/kanava/<id>`, `#/asetukset`, `#/valitse-monitori`). |
+| `src/views/ChannelList.tsx` | Kanavalista ("Koko monitori" + nimetyt tulokanavat). Ohjaa monitorin valintaan, jos auxia ei ole valittu. |
+| `src/views/ChannelControl.tsx` | Säätönäkymä, ▲/▼ 2 dB. `id` = 1-pohjainen kanava tai `koko` (= auxin kokonaistaso). |
+| `src/views/SelectAux.tsx` | Monitorin (auxin) valinta. |
+| `src/views/Settings.tsx` | Mikserin osoite (`IP[:portti]`), monitorin vaihto, yhdistämisen keskeytys, yhteysvihje. |
+| `src/mixer/mixer-controller.ts` | Yhteys ja mikseriltä saapuva tila. Ei riipu Reactista eikä DOMista. |
 | `src/mixer/selectors.ts` | Puhtaat funktiot: auxit, kanavat, stereoparit, dB-muotoilu. |
-| `src/mixer/mixer-context.tsx` | React-konteksti, asetusten lataus, `AppState`-käsittely. |
-| `src/storage/settings.ts` | AsyncStorage: osoite ja valittu aux. Oletusosoite `10.10.1.1`. |
-| `src/ui/` | Teema (vain tumma) ja yhteiset komponentit. |
+| `src/mixer/MixerProvider.tsx`, `mixer-hooks.ts` | React-konteksti, asetusten lataus, `visibilitychange`-käsittely. |
+| `src/storage/settings.ts` | `localStorage`: osoite ja valittu aux. Oletusosoite `10.10.1.1`. |
+| `src/platform/device.ts` | Wake Lock ja värinä, molemmat tuen tarkistuksen kanssa. |
+| `src/ui/`, `src/index.css` | Yhteiset komponentit ja tyylit (vain tumma teema). |
+| `vite.config.ts` | `base` = `/ui24r-simple-aux-mixer/`, PWA-manifest ja service worker. |
+| `public/` | Kuvakkeet (favicon, PWA-kuvakkeet, maskable, apple-touch). |
+| `.github/workflows/deploy.yml` | Julkaisu GitHub Pagesiin jokaisen `main`-haaraan tehdyn pushin jälkeen. |
 | `tools/mock-mixer/` | Valemikseri kehitykseen. Oma `package.json`, ei osa sovellusta. |
 | `ui24r-bandi-snapshot.json` | Valemikserin alkutila (Ui24R Offline File -muoto). |
 
-## Kehitys ilman mikseriä
+## Kehitys
 
 ```bash
+npm install
 cd tools/mock-mixer && npm install && node mock-mixer.js   # portti 8080
-npx expo start                                             # toisessa terminaalissa
+npm run dev                                                # toisessa terminaalissa, http://localhost:5173/ui24r-simple-aux-mixer/
 ```
 
-Kirjoita sovelluksen asetuksiin osoite: iOS-simulaattorissa `localhost:8080`, Android-emulaattorissa
-`10.0.2.2:8080` ja puhelimella tietokoneen IP ja portti. Valemikseri ei tallenna tilaa, joten
+Kirjoita sovelluksen asetuksiin mikserin osoitteeksi `localhost:8080`. Puhelimella testatessa käynnistä
+`npm run dev -- --host` ja kirjoita osoitteeksi `<koneen IP>:8080`. Valemikseri ei tallenna tilaa, joten
 uudelleenkäynnistys palauttaa snapshotin alkutilan.
 
+Service worker ja Wake Lock toimivat vain HTTPS:llä tai localhostissa. Testaa ne komennolla
+`npm run build && npm run preview` tai julkaistulla versiolla.
+
 Testaa valemikserillä ainakin:
+
 - yhteyden katkeaminen ja palautuminen (pysäytä ja käynnistä uudelleen),
 - kaksi laitetta yhtä aikaa,
-- stereoparit (GTR, Hammond ja KB muuttuvat yhdellä painalluksella).
+- stereoparit (GTR, Hammond ja KB muuttuvat yhdellä painalluksella),
+- julkaistu HTTPS-versio puhelimessa, kun valemikseri on yksityisessä IP-osoitteessa.
 
-Expo Go riittää käyttöliittymän kehitykseen. Androidin `usesCleartextTraffic` ja iOS:n lähiverkkolupa
-tulevat voimaan vasta development buildissa (`npx eas-cli@latest build --profile development`).
-Oikeaan mikseriin yhdistäminen vaatii siis buildin.
-
-Ennen kuin työ on valmis: `npx tsc --noEmit` ja `npx expo lint`.
+Ennen kuin työ on valmis: `npm run lint` ja `npm run build` (sisältää tyyppitarkistuksen `tsc -b`).
 
 ## Päätökset ja sudenkuopat (muisti)
 
@@ -59,23 +69,40 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
    Tarkista tämä aina, kun `soundcraft-ui-connection` päivitetään.
 4. **rxjs:ää ei asenneta.** Kirjasto sisältää sen omassa bundlessaan, ja sen tyypit jäävät ratkaisematta.
    `mixer-controller.ts` kuvaa tarvittavan `subscribe`-rajapinnan paikallisesti.
-5. **Uudelleenyhdistys:** kirjasto yrittää itse 2 s välein loputtomasti. Kun sovellus palaa etualalle,
-   yhteys muodostetaan uudelleen, jos se ei ole auki tai sovellus oli taustalla yli 5 s.
-6. **Numerointi:** julkiset metodit ja reittiparametrit ovat 1-pohjaisia, raa'an tilan avaimet
+5. **Uudelleenyhdistys:** kirjasto yrittää itse 2 s välein loputtomasti. Kun sivu tulee taas näkyviin,
+   yhteys muodostetaan uudelleen, jos se ei ole auki tai sivu oli piilossa yli 5 s.
+6. **Mikserin osoitteen pitää olla IP-osoite** (tai `localhost`). Chrome sallii HTTPS-sivulta `ws://`-yhteyden
+   vain suoraan yksityiseen IP-osoitteeseen, ja ensimmäisellä kerralla se kysyy lähiverkon käyttölupaa.
+   Asetuksissa domain-nimeä ei siksi hyväksytä. Safari todennäköisesti estää yhteyden, mikä hyväksytään.
+7. **Hash-reititys ja historia:** käynnistyessä historia nollataan kanavalistaan (`initRouter`), joten
+   selaimen takaisin-ele säätönäkymästä palaa aina listaan. Hash-osoitteet toimivat GitHub Pagesissa
+   ilman 404-uudelleenohjausta.
+8. **Päivitykset:** `registerType: 'autoUpdate'` ja `injectRegister: 'script'`. Uusi versio otetaan käyttöön
+   taustalla ja näkyy seuraavalla avauskerralla. Sivua ei ladata uudelleen kesken keikan. Älä tuo
+   `virtual:pwa-register`-moduulia, ellei automaattinen uudelleenlataus ole tarkoituksellista.
+9. **Numerointi:** julkiset metodit ja reittiparametrit ovat 1-pohjaisia, raa'an tilan avaimet
    0-pohjaisia (`i.1.name` = kanava 2).
-7. **Nimettömyys tarkistetaan raa'asta tilasta**, koska `name$` palauttaa oletusnimen ("CH 5").
-   Tyhjä merkkijono tarkoittaa nimetöntä.
-8. **Stereo:** `stereoIndex` 0 = parin ensimmäinen, 1 = toinen, −1 = ei linkitetty. Kirjasto peilaa
-   komennot pareille itse. L/R-pääte poistetaan vain linkitetyiltä pareilta ja vain erillisenä
-   päätteenä ("GTR L" → "GTR", "VOCAL" säilyy).
-9. **Matrix-väyliksi vaihdetut auxit** (`a.<n>.matrix` = 1) jätetään pois auxien listasta.
-10. **▲ tasolta −∞ vie −98 dB:iin** (kirjaston toiminta). Tähän ei tehdä erikoiskäsittelyä, koska
+10. **Nimettömyys tarkistetaan raa'asta tilasta**, koska `name$` palauttaa oletusnimen ("CH 5").
+    Tyhjä merkkijono tarkoittaa nimetöntä.
+11. **Stereo:** `stereoIndex` 0 = parin ensimmäinen, 1 = toinen, −1 = ei linkitetty. Kirjasto peilaa
+    komennot pareille itse. L/R-pääte poistetaan vain linkitetyiltä pareilta ja vain erillisenä
+    päätteenä ("GTR L" → "GTR", "VOCAL" säilyy).
+12. **Matrix-väyliksi vaihdetut auxit** (`a.<n>.matrix` = 1) jätetään pois auxien listasta.
+13. **▲ tasolta −∞ vie −98 dB:iin** (kirjaston toiminta). Tähän ei tehdä erikoiskäsittelyä, koska
     lähtötasot asetetaan mikserin omalla käyttöliittymällä. Sovellus on vain hienosäätöön.
-11. **▲/▼ käyttävät `onPressIn`-tapahtumaa:** yksi kosketus on yksi askel, eikä pitkä painallus toista
-    säätöä. Mute-nappia ei ole.
+14. **▲/▼ reagoivat `pointerdown`-tapahtumaan:** yksi kosketus on yksi askel, eikä pitkä painallus toista
+    säätöä. Näppäimistöllä toimii `click`, jonka `detail` on 0. Mute-nappia ei ole.
+15. **Tuplanapautuszoomi ja pomppiminen** estetään CSS:llä (`touch-action: manipulation`,
+    `overscroll-behavior: none`). Nipistyszoomia ei ole estetty saavutettavuuden vuoksi.
+16. **Kuvakkeet** on piirretty skriptillä (tumma pohja, sininen ▲, valkoinen ▼). Maskable-versiossa
+    kuvio on turva-alueen sisällä.
+17. **Sovellus oli aiemmin Expo-sovellus** (commit `02d9d1a`). Se muutettiin PWA:ksi, koska
+    sovelluskauppajulkaisu oli liian raskas muutamalle käyttäjälle.
 
 ## Periaatteet
 
-- Käyttöliittymän kieli on suomi. Vain tumma teema, vain pystysuunta, isot kosketusalueet
-  (`TOUCH_MIN` = 64).
-- Pidä sovellus pienenä. Älä lisää ominaisuuksia, joita käyttäjätarinat eivät pyydä.
+- Käyttöliittymän kieli on suomi. Vain tumma teema, vain pystysuunta (manifest), isot kosketusalueet
+  (`--touch` = 64 px).
+- Pidä sovellus pienenä. Älä lisää ominaisuuksia, joita käyttäjätarinat eivät pyydä. Raskaita
+  UI-kirjastoja tai reititintä ei tarvita.
+- Versionhallinnan hoitaa käyttäjä: älä tee committeja äläkä pushaa.
