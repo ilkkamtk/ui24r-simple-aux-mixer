@@ -6,9 +6,11 @@ PWA (Vite, React, TypeScript), jolla bändin jäsen säätää omaa monitorimiks
 GitHub Pagesiin ja toimii asennuksen jälkeen ilman internetiä.
 
 - Ensisijainen kohde: Android ja Chrome.
-- **Toistaiseksi sovellus toimii vain Androidilla.** iOS ei salli yhteyttä: kaikki iOS:n selaimet (myös
-  Chrome) käyttävät WebKitiä, joka estää HTTPS-sivulta `ws://`-yhteyden. iOS:ää varten ei tehdä
-  erityisratkaisuja, mutta mitään ei myöskään rikota siellä tarpeettomasti.
+- **GitHub Pages -versio toimii toistaiseksi vain Androidilla.** iOS ei salli yhteyttä: kaikki iOS:n
+  selaimet (myös Chrome) käyttävät WebKitiä, joka estää HTTPS-sivulta `ws://`-yhteyden. iOS:ää varten
+  ei tehdä erityisratkaisuja sovelluskoodiin, mutta mitään ei myöskään rikota siellä tarpeettomasti.
+- iPhonella sovellusta käytetään läppärin kautta: `npm run preview -- --host --port 8080` jakaa saman
+  käännöksen HTTP:llä mikserin verkossa (ks. päätös 20 ja README).
 
 Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](docs/Ui24R-monitorisovellus.md).
 
@@ -32,18 +34,20 @@ Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](doc
 | `public/` | Kuvakkeet (favicon, PWA-kuvakkeet, maskable, apple-touch). |
 | `.github/workflows/deploy.yml` | Julkaisu GitHub Pagesiin jokaisen `main`-haaraan tehdyn pushin jälkeen. |
 | `tools/mock-mixer/` | Valemikseri kehitykseen. Oma `package.json`, ei osa sovellusta. |
+| `scripts/osoitteet.mjs` | `npm run osoitteet`: tulostaa FE-osoitteen (preview, portti 8080) ja BE-osoitteen (valemikseri, portti 3000) koneen jokaiselle IPv4-liitännälle viestinä kavereille. Polku luetaan `vite.config.ts`:n `base`-vakiosta. Portit: `FE_PORT`, `BE_PORT`. |
 | `tools/mock-mixer/ui24r-bandi-snapshot.json` | Valemikserin alkutila (Ui24R Offline File -muoto). Luetaan vain käynnistyessä: muutokset vaativat valemikserin uudelleenkäynnistyksen. |
 
 ## Kehitys
 
 ```bash
 npm install
-cd tools/mock-mixer && npm install && node mock-mixer.js   # portti 8080
+cd tools/mock-mixer && npm install && node mock-mixer.js   # portti 3000
 npm run dev                                                # toisessa terminaalissa, http://localhost:5173/ui24r-simple-aux-mixer/
 ```
 
-Kirjoita sovelluksen asetuksiin mikserin osoitteeksi `localhost:8080`. Puhelimella testatessa käynnistä
-`npm run dev -- --host` ja kirjoita osoitteeksi `<koneen IP>:8080`. Valemikseri ei tallenna tilaa, joten
+Kirjoita sovelluksen asetuksiin mikserin osoitteeksi `localhost:3000`. Puhelimella testatessa käynnistä
+`npm run dev -- --host` ja kirjoita osoitteeksi `<koneen IP>:3000`. `npm run osoitteet` tulostaa koneen IP-osoitteet
+valmiina. Valemikseri ei tallenna tilaa, joten
 uudelleenkäynnistys palauttaa snapshotin alkutilan.
 
 Service worker ja Wake Lock toimivat vain HTTPS:llä tai localhostissa. Testaa ne komennolla
@@ -117,6 +121,20 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
     käytetään tavallista tavuviivaa (`AUX 5-6 - Kalle`, `Ei yhteyttä - yritetään uudelleen`).
     Poikkeus: tasojen miinusmerkki on tarkoituksella oikea miinus `−` (U+2212), esim. `−∞` ja `−12,0 dB`
     (`formatLevel`). Sitä ei vaihdeta tavuviivaksi.
+
+20. **iOS-käyttö läppärin Vite preview -palvelimella.** HTTP-sivulta `ws://`-yhteys on sallittu myös iOS:llä,
+    joten läppäri mikserin verkossa jakaa `dist/`-käännöksen komennolla
+    `npm run preview -- --host --port 8080` (osoite `http://<läppärin IP>:8080/ui24r-simple-aux-mixer/`).
+    Välityspalvelinta ei tarvita, ja sama käännös palvelee sekä Pagesia että läppäriä. HTTP:llä service
+    worker ja Wake Lock eivät toimi. Koodi sietää tämän, koska tuki tarkistetaan ennen käyttöä. Älä käytä
+    keikalla `npm run dev` -tilaa. Vite 8 estää toisen preview-palvelimen samalle projektille
+    (`vite:command-lock`, ohitus `--bypass-lock`). Tapaa ei ole vielä testattu oikealla iPhonella.
+
+21. **Fokus poistetaan jokaisessa näkymänvaihdossa** (`blurActiveElement` reitittimen `emit`-funktiossa) ja
+    osoitteen tallennuksessa. Muuten puhelimen näppäimistö ja Chromen sen takia tekemä vieritys jäivät
+    voimaan seuraavaan näkymään, ja ensimmäinen napautus kului niiden purkamiseen (oire: monitorin
+    valinta vaati kaksi napautusta osoitteen vaihdon jälkeen). Vikaa ei saatu toistettua headless-Chromessa,
+    joten korjaus perustuu tähän todennäköisimpään syyhyn.
 
 ## Periaatteet
 

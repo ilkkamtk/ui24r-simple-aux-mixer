@@ -7,9 +7,10 @@ WLANissa ilman internetiä.
 
 Sovellus on osoitteessa **<https://ilkkamtk.github.io/ui24r-simple-aux-mixer/>**.
 
-> **Toistaiseksi sovellus toimii vain Androidilla (Chrome).** iOS ei salli yhteyttä mikseriin:
-> kaikki iPhonen selaimet, myös iPhonen Chrome, käyttävät Safarin selainmoottoria, joka estää
-> HTTPS-sivulta salaamattoman `ws://`-yhteyden. Sovellus aukeaa iPhonella, mutta ei saa yhteyttä.
+> **GitHub Pages -versio toimii toistaiseksi vain Androidilla (Chrome).** iOS ei salli yhteyttä
+> mikseriin: kaikki iPhonen selaimet, myös iPhonen Chrome, käyttävät Safarin selainmoottoria, joka
+> estää HTTPS-sivulta salaamattoman `ws://`-yhteyden. iPhonella sovellusta voi käyttää läppärin
+> kautta, ks. [iPhone-käyttö läppärin kautta](#iphone-käyttö-läppärin-kautta).
 
 Tehty Vitellä, Reactilla ja TypeScriptillä. Mikseriä ohjataan
 [`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui)-kirjastolla.
@@ -24,6 +25,54 @@ Tehty Vitellä, Reactilla ja TypeScriptillä. Mikseriä ohjataan
 
 Sovellus päivittyy automaattisesti, kun puhelimessa on taas nettiyhteys. Uusi versio näkyy
 seuraavalla avauskerralla.
+
+## iPhone-käyttö läppärin kautta
+
+iPhone saa yhteyden mikseriin, kun sovellus ladataan tavallisella `http://`-osoitteella mikserin
+verkosta. Läppäri jakaa saman sovelluksen Viten esikatselupalvelimella. Erillistä
+välityspalvelinta ei tarvita, koska sovellus puhuu edelleen suoraan mikserin kanssa.
+
+**Kerran etukäteen, kun netti on käytössä:** läppärille tarvitaan Node.js ja tämä repo.
+
+```bash
+npm install
+npm run build
+```
+
+`npm run build` pitää ajaa uudelleen aina, kun sovellusta päivitetään (esim. `git pull`).
+
+**Keikalla:**
+
+1. Yhdistä läppäri mikserin WLANiin.
+2. Käynnistä palvelin repon kansiossa:
+
+   ```bash
+   npm run preview -- --host --port 8080
+   ```
+
+   Palvelin tulostaa `Network`-rivillä osoitteen, esim.
+   `http://10.10.1.50:8080/ui24r-simple-aux-mixer/`. Jos rivejä on useita, valitse se, joka on
+   mikserin verkossa (Ui24R:n omassa WLANissa `10.10.1.x`). Jos macOS kysyy, sallitaanko saapuvat
+   yhteydet, salli ne.
+
+   Valmiin viestin kavereille (esim. WhatsAppiin) saa toisessa terminaalissa komennolla
+   `npm run osoitteet` (ks. [Osoitteet kavereille](#osoitteet-kavereille)).
+3. Yhdistä iPhone mikserin WLANiin ja avaa tulostettu osoite Safarissa. Sovelluksen voi lisätä
+   kotinäytölle ("Jaa" → "Lisää Koti-valikkoon").
+4. Mikserin osoite on sovelluksessa oletuksena `10.10.1.1`, eikä sitä tarvitse muuttaa.
+
+Huomioitavaa:
+
+- Läppärin pitää olla päällä ja palvelimen käynnissä koko keikan ajan.
+- Läppärin IP-osoite voi vaihtua kerrasta toiseen. Tarkista osoite palvelimen tulosteesta.
+- Vite käynnistää vain yhden preview-palvelimen projektia kohden. Jos toinen on jo käynnissä, sulje se
+  ensin.
+- `npm run dev` ei sovellu keikalle: se on kehitystila, ja lähdetiedoston muutos voi ladata kaikkien
+  sivut uudelleen kesken soiton.
+- HTTP:llä selain ei salli näytön pitämistä päällä eikä offline-välimuistia. Aseta iPhonen
+  automaattinen lukitus pois päältä keikan ajaksi. iPhone ei myöskään tue värinää.
+- Android-puhelimet voivat käyttää samaa osoitetta tai GitHub Pages -versiota.
+- Tätä tapaa ei ole vielä testattu oikealla iPhonella ja mikserillä.
 
 ## Ominaisuudet
 
@@ -64,19 +113,39 @@ tiedostosta `tools/mock-mixer/ui24r-bandi-snapshot.json`.
 ```bash
 cd tools/mock-mixer
 npm install
-node mock-mixer.js        # portti 8080
+node mock-mixer.js        # portti 3000
 ```
 
 Kirjoita sovelluksen asetuksiin mikserin osoitteeksi:
 
 | Testausympäristö | Sovelluksen osoite | Mikserin osoite sovelluksessa |
 | --- | --- | --- |
-| Selain samalla koneella | `http://localhost:5173/ui24r-simple-aux-mixer/` | `localhost:8080` |
-| Puhelin samassa WLANissa (`npm run dev -- --host`) | `http://<koneen IP>:5173/ui24r-simple-aux-mixer/` | `<koneen IP>:8080` |
-| Julkaistu versio puhelimessa | GitHub Pages (HTTPS) | `<koneen IP>:8080` |
+| Selain samalla koneella | `http://localhost:5173/ui24r-simple-aux-mixer/` | `localhost:3000` |
+| Puhelin samassa WLANissa (`npm run dev -- --host`) | `http://<koneen IP>:5173/ui24r-simple-aux-mixer/` | `<koneen IP>:3000` |
+| Julkaistu versio puhelimessa | GitHub Pages (HTTPS) | `<koneen IP>:3000` |
 
 Service worker ja Wake Lock toimivat vain HTTPS:llä tai localhostissa. Testaa ne julkaistulla
 versiolla tai komennoilla `npm run build && npm run preview`.
+
+### Osoitteet kavereille
+
+```bash
+npm run osoitteet          # tai ./scripts/osoitteet.mjs
+```
+
+Tulostaa koneen jokaiselle verkkoliitännälle valmiin viestin, jonka voi kopioida esim. WhatsAppiin.
+Mikserin verkossa oleva liitäntä on listan ensimmäisenä.
+
+```text
+--- en0 (mikserin verkko) ---
+Monitorimikseri
+Sovellus: http://10.10.1.50:8080/ui24r-simple-aux-mixer/
+Mikserin osoite (valemikseri): 10.10.1.50:3000
+Oikealla mikserillä osoite on 10.10.1.1, eikä sitä tarvitse muuttaa.
+```
+
+`Sovellus` on preview-palvelimen osoite (portti 8080) ja `Mikserin osoite` valemikserin osoite
+(portti 3000). Portit voi vaihtaa: `FE_PORT=8081 BE_PORT=4000 npm run osoitteet`.
 
 Lisätietoja: [tools/mock-mixer/README.md](tools/mock-mixer/README.md).
 
@@ -104,6 +173,7 @@ src/mixer/          yhteys mikseriin ja tilan käsittely
 src/storage/        asetukset laitteelle (localStorage)
 src/platform/       Wake Lock ja värinä
 src/ui/             yhteiset komponentit
+scripts/            apuskriptit (osoitteet kavereille)
 public/             kuvakkeet
 tools/mock-mixer/   valemikseri kehitykseen
 docs/               vaatimusmäärittely ja käyttäjätarinat

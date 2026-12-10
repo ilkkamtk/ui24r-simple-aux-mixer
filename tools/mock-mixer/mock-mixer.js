@@ -5,7 +5,7 @@
  * Käyttö:
  *   node mock-mixer.js [portti] [snapshot.json]
  *
- * Oletukset: portti 8080, snapshot ui24r-bandi-snapshot.json
+ * Oletukset: portti 3000, snapshot ui24r-bandi-snapshot.json
  * (tämän skriptin kanssa samassa kansiossa).
  *
  * Protokolla:
@@ -25,7 +25,7 @@ const LINES_PER_MESSAGE = 200;
 const HEADER_KEYS = new Set(['LOCAL', 'firmware', 'flavour', 'model', 'schema', 'type']);
 
 const here = dirname(fileURLToPath(import.meta.url));
-const port = Number(process.argv[2] ?? 8080);
+const port = Number(process.argv[2] ?? 3000);
 const snapshotPath = resolve(process.argv[3] ?? resolve(here, 'ui24r-bandi-snapshot.json'));
 
 if (!Number.isInteger(port) || port <= 0 || port > 65535) {

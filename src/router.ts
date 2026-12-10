@@ -47,7 +47,17 @@ function depth(): number {
 const listeners = new Set<() => void>()
 let current: Route = { name: 'list' }
 
+/**
+ * Poistaa fokuksen esim. osoitekentästä. Muuten puhelimen näppäimistö ja sen
+ * aiheuttama vieritys jäävät voimaan uuteen näkymään, ja ensimmäinen napautus
+ * kuluu näppäimistön sulkemiseen.
+ */
+export function blurActiveElement() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+}
+
 function emit() {
+  blurActiveElement()
   current = parseHash(location.hash)
   listeners.forEach((l) => l())
 }

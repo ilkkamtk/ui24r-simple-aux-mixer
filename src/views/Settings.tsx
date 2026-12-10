@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 
 import { useMixer, useMixerSnapshot } from '../mixer/mixer-hooks'
 import { auxTitle } from '../mixer/selectors'
-import { goBack, navigate } from '../router'
+import { blurActiveElement, goBack, navigate } from '../router'
 import { Button, Header } from '../ui/components'
 import { useStatusText } from '../ui/use-status-text'
 
@@ -43,6 +43,8 @@ export function Settings() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
+    // Näppäimistön Enter/Valmis: suljetaan näppäimistö heti tallennuksen jälkeen.
+    blurActiveElement()
     if (valid && changed) changeAddress(normalized)
   }
 
@@ -73,7 +75,7 @@ export function Settings() {
           />
           <p className="help">
             Ui24R:n oma WLAN: 10.10.1.1. Käytä IP-osoitetta, ei nimeä. Portin voi antaa muodossa osoite:portti, esim.
-            192.168.1.20:8080.
+            192.168.1.20:3000.
           </p>
           {!valid && <p className="error">Tarkista osoite.</p>}
           <button type="submit" className="button" disabled={!valid || !changed}>

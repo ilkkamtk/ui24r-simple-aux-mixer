@@ -4,7 +4,7 @@
 
 Rakenna PWA-sovellus (Vite, React, TypeScript), jolla bändin jäsen säätää omaa monitorimiksiään Soundcraft Ui24R -digimikseristä puhelimen selaimella. Sovellus kommunikoi **suoraan mikserin kanssa** WebSocketilla. Taustapalvelinta ei ole. Sovellus jaetaan staattisena sivuna GitHub Pagesista (HTTPS). Käyttäjä avaa sen kerran, lisää sen kotinäytölle, ja sen jälkeen sovelluksen pitää toimia **ilman internetyhteyttä**, koska mikserin WLANissa ei ole internetiä.
 
-Kohde on Android ja Chrome. **Toistaiseksi sovellus toimii vain Androidilla:** iOS ei salli yhteyttä mikseriin, koska kaikki iOS:n selaimet (myös Chrome) käyttävät WebKitiä, joka estää HTTPS-sivulta salaamattoman `ws://`-yhteyden. Älä tee iOS:lle erityisratkaisuja tai kiertoteitä, mutta älä myöskään riko mitään iOS:llä tarpeettomasti.
+Kohde on Android ja Chrome. **GitHub Pages -versio toimii toistaiseksi vain Androidilla:** iOS ei salli yhteyttä mikseriin, koska kaikki iOS:n selaimet (myös Chrome) käyttävät WebKitiä, joka estää HTTPS-sivulta salaamattoman `ws://`-yhteyden. iPhonella sovellusta käytetään läppärin kautta (ks. "iOS-käyttö läppärin kautta"). Älä tee iOS:lle erityisratkaisuja tai kiertoteitä, mutta älä myöskään riko mitään iOS:llä tarpeettomasti.
 
 ### Projektin lähtötilanne
 
@@ -70,15 +70,15 @@ Erillinen Node.js-skripti (TypeScript tai JavaScript, `ws`-kirjasto) kansiossa `
 2. Kun asiakas yhdistää, lähettää koko tilan: numerot `SETD`-riveinä ja tekstit `SETS`-riveinä. Rivejä voi niputtaa useita samaan viestiin.
 3. Kun asiakas lähettää `SETD`- tai `SETS`-rivin, päivittää tilan ja lähettää rivin kaikille yhdistetyille asiakkaille, myös lähettäjälle.
 4. Kirjaa vastaanotetut komennot konsoliin, jotta säätöjen meno perille näkyy.
-5. Portti annetaan komentoriviparametrina, oletuksena `8080`, jotta ylläpitäjän oikeuksia ei tarvita.
+5. Portti annetaan komentoriviparametrina, oletuksena `3000`, jotta ylläpitäjän oikeuksia ei tarvita eikä se mene päällekkäin iOS-käytön preview-palvelimen portin `8080` kanssa.
 
-**Sovelluksen kannalta:** IP-kenttään on voitava kirjoittaa myös portti (`192.168.1.20:8080`). Kirjasto muodostaa osoitteen muodossa `ws://${targetIP}`, joten portti toimii suoraan.
+**Sovelluksen kannalta:** IP-kenttään on voitava kirjoittaa myös portti (`192.168.1.20:3000`). Kirjasto muodostaa osoitteen muodossa `ws://${targetIP}`, joten portti toimii suoraan.
 
 | Testausympäristö                         | Sovelluksen osoite        | Mikserin osoite sovelluksessa |
 | ---------------------------------------- | ------------------------- | ----------------------------- |
-| Selain samalla koneella                  | `http://localhost:5173`   | `localhost:8080`              |
-| Puhelin samassa WLANissa (Vite `--host`) | `http://<koneen IP>:5173` | `<koneen IP>:8080`            |
-| Julkaistu versio puhelimessa             | GitHub Pages (HTTPS)      | `<koneen IP>:8080`            |
+| Selain samalla koneella                  | `http://localhost:5173`   | `localhost:3000`              |
+| Puhelin samassa WLANissa (Vite `--host`) | `http://<koneen IP>:5173` | `<koneen IP>:3000`            |
+| Julkaistu versio puhelimessa             | GitHub Pages (HTTPS)      | `<koneen IP>:3000`            |
 
 Huomaa: tavallisen HTTP-osoitteen kautta (ei localhost) service worker ja Wake Lock eivät toimi. Testaa ne julkaistulla HTTPS-versiolla tai `vite preview` -komennolla localhostissa.
 
@@ -96,6 +96,16 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 - GitHub Pages GitHub Actions -työnkulun kautta (`.github/workflows/`): työnkulku kääntää sovelluksen ja julkaisee sen jokaisen `main`-haaraan tehdyn pushin jälkeen.
 - Aseta Viten `base` repon nimen mukaiseksi (`/<repo>/`), ja varmista, että manifest, service worker ja kuvakkeet käyttävät samaa polkua.
 - Kerro käyttäjälle, mitkä asetukset GitHubissa pitää kytkeä päälle (Pages → Source: GitHub Actions).
+
+### iOS-käyttö läppärin kautta
+
+- iPhone saa yhteyden mikseriin, kun sovellus ladataan tavallisella `http://`-osoitteella mikserin verkosta, koska silloin sekasisältöestoa ei synny.
+- Läppäri mikserin verkossa jakaa saman käännöksen Viten esikatselupalvelimella: `npm run build` ja `npm run preview -- --host --port 8080`. Osoite on `http://<läppärin IP>:8080/ui24r-simple-aux-mixer/`.
+- Erillistä välityspalvelinta ei tehdä: sovellus puhuu edelleen suoraan mikserin kanssa, eikä sovelluskoodiin tehdä iOS-erityisratkaisuja.
+- `npm run dev` ei sovellu keikkakäyttöön.
+- HTTP:llä näytön pito päällä (Wake Lock) ja offline-välimuisti (service worker) eivät toimi. Tämä hyväksytään.
+- `npm run osoitteet` (`scripts/osoitteet.mjs`, ajettavissa myös suoraan komentoriviltä) tulostaa koneen jokaiselle verkkoliitännälle sovelluksen osoitteen (FE, portti 8080) ja valemikserin osoitteen (BE, portti 3000) valmiina viestinä, jonka voi lähettää kavereille esim. WhatsAppilla.
+- Ohje on README:ssä.
 
 ---
 
