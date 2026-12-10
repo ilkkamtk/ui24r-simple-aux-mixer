@@ -140,12 +140,20 @@ Mikserin verkossa oleva liitäntä on listan ensimmäisenä.
 --- en0 (mikserin verkko) ---
 Monitorimikseri
 Sovellus: http://10.10.1.50:8080/ui24r-simple-aux-mixer/
-Mikserin osoite (valemikseri): 10.10.1.50:3000
 Oikealla mikserillä osoite on 10.10.1.1, eikä sitä tarvitse muuttaa.
+
+Sovellus QR-koodina:
+(QR-koodi)
+Mikserin osoite (valemikseri): 10.10.1.50:3000
 ```
 
 `Sovellus` on preview-palvelimen osoite (portti 8080) ja `Mikserin osoite` valemikserin osoite
-(portti 3000). Portit voi vaihtaa: `FE_PORT=8081 BE_PORT=4000 npm run osoitteet`.
+(portti 3000). Valemikserin osoite tulostetaan viimeisenä ja vain, jos valemikseri on käynnissä
+samalla koneella. Portit voi vaihtaa: `FE_PORT=8081 BE_PORT=4000 npm run osoitteet`.
+
+Viestin alla on sovelluksen osoite QR-koodina, jonka kaverit voivat skannata puhelimen kameralla
+suoraan läppärin ruudulta. Koodi piirretään vaaleina lohkoina tummalle taustalle. Jos pääte on
+vaalea eikä koodi skannaudu, käännä värit: `QR_INVERT=1 npm run osoitteet`.
 
 Lisätietoja: [tools/mock-mixer/README.md](tools/mock-mixer/README.md).
 

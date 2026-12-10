@@ -34,7 +34,7 @@ Vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitorisovellus.md](doc
 | `public/` | Kuvakkeet (favicon, PWA-kuvakkeet, maskable, apple-touch). |
 | `.github/workflows/deploy.yml` | Julkaisu GitHub Pagesiin jokaisen `main`-haaraan tehdyn pushin jälkeen. |
 | `tools/mock-mixer/` | Valemikseri kehitykseen. Oma `package.json`, ei osa sovellusta. |
-| `scripts/osoitteet.mjs` | `npm run osoitteet`: tulostaa FE-osoitteen (preview, portti 8080) ja BE-osoitteen (valemikseri, portti 3000) koneen jokaiselle IPv4-liitännälle viestinä kavereille. Polku luetaan `vite.config.ts`:n `base`-vakiosta. Portit: `FE_PORT`, `BE_PORT`. |
+| `scripts/osoitteet.mjs` | `npm run osoitteet`: tulostaa FE-osoitteen (preview, portti 8080) ja BE-osoitteen (valemikseri, portti 3000; viimeisenä ja vain, jos valemikseri vastaa koneen portissa) koneen jokaiselle IPv4-liitännälle viestinä kavereille. Lisäksi sovelluksen osoite QR-koodina (`uqr`, dev-riippuvuus; `QR_INVERT=1` vaalealle päätteelle). Polku luetaan `vite.config.ts`:n `base`-vakiosta. Portit: `FE_PORT`, `BE_PORT`. |
 | `tools/mock-mixer/ui24r-bandi-snapshot.json` | Valemikserin alkutila (Ui24R Offline File -muoto). Luetaan vain käynnistyessä: muutokset vaativat valemikserin uudelleenkäynnistyksen. |
 
 ## Kehitys
