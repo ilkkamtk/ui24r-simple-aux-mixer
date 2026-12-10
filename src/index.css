@@ -15,7 +15,7 @@
   --step-border: #141414;
   --step-pressed: #1a2a1e;
   --arrow: #8de39f;
-  /* Pienin kosketusalueen korkeus, selvästi yli suositusten (44–48 px). */
+  /* Pienin kosketusalueen korkeus, selvästi yli suositusten (44-48 px). */
   --touch: 64px;
 
   color-scheme: dark;

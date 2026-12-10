@@ -24,7 +24,7 @@ function css([r, g, b]: Rgb): string {
   return `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`
 }
 
-/** Punaisuus 0–1: 0 dB:iin asti 0, +10 dB:ssä 1. */
+/** Punaisuus 0-1: 0 dB:iin asti 0, +10 dB:ssä 1. */
 function redness(value: number | undefined): number {
   if (value === undefined) return 0
   const db = faderValueToDB(value)
@@ -47,7 +47,7 @@ function segmentColor(index: number, red: number): string {
 }
 
 interface LevelBarProps {
-  /** Mikserin raaka fader-arvo 0–1, tai undefined jos ei tiedossa. */
+  /** Mikserin raaka fader-arvo 0-1, tai undefined jos ei tiedossa. */
   value: number | undefined
   /** Taso tekstinä ruudunlukijalle, esim. "−12,0 dB". */
   valueText: string
@@ -56,7 +56,7 @@ interface LevelBarProps {
 }
 
 /**
- * Tason näyttö laatikkopalkkina. Palkki seuraa faderin asentoa (raaka arvo 0–1),
+ * Tason näyttö laatikkopalkkina. Palkki seuraa faderin asentoa (raaka arvo 0-1),
  * joten täyttö vastaa mikserin oman liukusäätimen asentoa. Viimeinen osittain
  * täytetty laatikko täyttyy suhteessa. Yli 0 dB:n tasoilla palkki punertuu.
  */

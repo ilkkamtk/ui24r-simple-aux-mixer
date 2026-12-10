@@ -16,7 +16,7 @@ import { LevelBar } from '../ui/LevelBar'
 interface Row {
   id: string
   name: string
-  /** Raaka fader-arvo 0–1. */
+  /** Raaka fader-arvo 0-1. */
   value: number | undefined
   level: string
 }

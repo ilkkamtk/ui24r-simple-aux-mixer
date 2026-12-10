@@ -1,4 +1,4 @@
-# Ui24R-monitorisovellus – prompti ja käyttäjätarinat
+# Ui24R-monitorisovellus - prompti ja käyttäjätarinat
 
 ## Prompti agentille
 
@@ -125,7 +125,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 
 - Ensimmäisellä käynnistyskerralla näytetään lista auxeista ja niiden nimet mikseristä. Listassa ovat vain auxit, joille on asetettu nimi.
 - Jos yhdelläkään auxilla ei ole nimeä, näytetään kaikki auxit numeroilla (esim. "AUX 1").
-- Stereolinkitetyt auxit näkyvät yhtenä rivinä, esimerkiksi "AUX 5–6 – Kalle". Säätö kohdistuu molempiin.
+- Stereolinkitetyt auxit näkyvät yhtenä rivinä, esimerkiksi "AUX 5-6 - Kalle". Säätö kohdistuu molempiin.
 - Puhelimessa on aina vain yksi valittu aux tai stereopari.
 - Valinta tallennetaan laitteelle, ja seuraavilla kerroilla sovellus avautuu suoraan kanavalistaan.
 - Valittu aux näkyy otsikossa, esimerkiksi "Monitori: Kalle".

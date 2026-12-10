@@ -6,5 +6,5 @@ export function useStatusText(): string {
   if (paused) return 'Yhdistäminen keskeytetty'
   if (status === 'connected') return 'Yhdistetty'
   if (status === 'connecting') return 'Yhdistetään…'
-  return 'Ei yhteyttä – yritetään uudelleen'
+  return 'Ei yhteyttä - yritetään uudelleen'
 }

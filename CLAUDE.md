@@ -105,13 +105,18 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
 17. **Sovellus oli aiemmin Expo-sovellus** (commit `02d9d1a`). Se muutettiin PWA:ksi, koska
     sovelluskauppajulkaisu oli liian raskas muutamalle käyttäjälle.
 
-18. **Tasopalkki** näyttää mikserin raa'an fader-arvon (0–1) 16 laatikkona, ei dB-lukua. Täyttö vastaa siis
+18. **Tasopalkki** näyttää mikserin raa'an fader-arvon (0-1) 16 laatikkona, ei dB-lukua. Täyttö vastaa siis
     mikserin oman liukusäätimen asentoa. Tyhjät laatikot ovat tummanvihreitä reunuksia, ja täytettyjen väri
     vaalenee vasemmalta oikealle. Yli 0 dB:n tasoilla palkki muuttuu kohti punaista niin, että +10 dB:ssä
     (faderin maksimi) se on kokonaan punainen. Punaiset sävyt ovat yhtä vaaleita kuin vihreät, ja välisävyt
     sekoitetaan OKLCH:ssa (`color-mix`), joten ne kulkevat meripihkan kautta eivätkä samene. dB-arvo on ruudunlukijalle `aria-valuetext`-attribuutissa. Kanavalistassa
     tasot näytetään dB:nä, ja niiden alla on pieni versio samasta palkista (`small`,
     ruudunlukijalta piilotettu, koska napin nimessä on jo taso).
+
+19. **Ei ajatusviivaa (U+2013) lähdekoodissa eikä käyttöliittymässä.** VS Code näyttää sen laatikkoina, joten
+    käytetään tavallista tavuviivaa (`AUX 5-6 - Kalle`, `Ei yhteyttä - yritetään uudelleen`).
+    Poikkeus: tasojen miinusmerkki on tarkoituksella oikea miinus `−` (U+2212), esim. `−∞` ja `−12,0 dB`
+    (`formatLevel`). Sitä ei vaihdeta tavuviivaksi.
 
 ## Periaatteet
 

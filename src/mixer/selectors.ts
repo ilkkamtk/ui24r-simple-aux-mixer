@@ -18,7 +18,7 @@ export interface AuxOption {
   stereo: boolean;
   /** Mikserissä asetettu nimi ilman L/R-päätettä, tai tyhjä. */
   name: string;
-  /** Esim. "AUX 5–6 – Kalle" tai "AUX 1". */
+  /** Esim. "AUX 5-6 - Kalle" tai "AUX 1". */
   label: string;
 }
 
@@ -97,12 +97,12 @@ export function selectAuxes(state: MixerState): AuxOption[] {
     .filter((g) => !anyNamed || g.name !== '')
     .map((g) => {
       const aux = g.index + 1;
-      const numbers = g.stereo ? `AUX ${aux}–${aux + 1}` : `AUX ${aux}`;
+      const numbers = g.stereo ? `AUX ${aux}-${aux + 1}` : `AUX ${aux}`;
       return {
         aux,
         stereo: g.stereo,
         name: g.name,
-        label: g.name ? `${numbers} – ${g.name}` : numbers,
+        label: g.name ? `${numbers} - ${g.name}` : numbers,
       };
     });
 }
@@ -115,7 +115,7 @@ export function auxTitle(state: MixerState, aux: number): string {
   );
   if (!group) return `AUX ${aux}`;
   if (group.name) return group.name;
-  return group.stereo ? `AUX ${group.index + 1}–${group.index + 2}` : `AUX ${group.index + 1}`;
+  return group.stereo ? `AUX ${group.index + 1}-${group.index + 2}` : `AUX ${group.index + 1}`;
 }
 
 /** Nimetyt tulokanavat mikserin järjestyksessä, stereoparit yhdistettyinä. */
@@ -131,19 +131,19 @@ export function channelName(state: MixerState, channel: number): string {
   return found?.name ?? `CH ${channel}`;
 }
 
-/** Kanavan raaka fader-arvo (0–1) auxissa, tai undefined jos ei tiedossa. */
+/** Kanavan raaka fader-arvo (0-1) auxissa, tai undefined jos ei tiedossa. */
 export function channelAuxLevel(state: MixerState, aux: number, channel: number) {
   return num(state, `i.${channel - 1}.aux.${aux - 1}.value`);
 }
 
-/** Auxin kokonaistason raaka fader-arvo (0–1). */
+/** Auxin kokonaistason raaka fader-arvo (0-1). */
 export function auxMasterLevel(state: MixerState, aux: number) {
   return num(state, `a.${aux - 1}.mix`);
 }
 
-/** Muotoilee raa'an fader-arvon: "−∞", "−12,0 dB", "+4,0 dB" tai "–" jos ei tiedossa. */
+/** Muotoilee raa'an fader-arvon: "−∞", "−12,0 dB", "+4,0 dB" tai "-" jos ei tiedossa. */
 export function formatLevel(value: number | undefined): string {
-  if (value === undefined) return '–';
+  if (value === undefined) return '-';
   const db = faderValueToDB(value);
   if (!Number.isFinite(db)) return '−∞';
   const rounded = Math.round(db * 10) / 10;
