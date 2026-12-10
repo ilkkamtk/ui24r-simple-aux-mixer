@@ -13,7 +13,7 @@ node mock-mixer.js 9000 oma-snapshot.json
 Sovelluksen asetuksiin kirjoitettava osoite:
 
 | Testausympäristö | Osoite |
-|---|---|
+| --- | --- |
 | Puhelin samassa WLANissa | tietokoneen IP, esim. `192.168.1.20:8080` |
 | Android-emulaattori | `10.0.2.2:8080` |
 | iOS-simulaattori | `localhost:8080` |

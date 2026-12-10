@@ -1,6 +1,8 @@
 {
   "name": "monitorimikseri",
   "version": "1.0.0",
+  "author": "Ilkka Kylmäniemi",
+  "license": "MIT",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.1.1",

@@ -1,56 +1,93 @@
-# Welcome to your Expo app 👋
+# Monitorimikseri
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Puhelinsovellus, jolla bändin jäsen säätää omaa monitorimiksiään **Soundcraft Ui24R** -digimikseristä
+kesken keikan. Sovellus puhuu suoraan mikserin kanssa WebSocketilla. Palvelinta ei ole, eikä
+internetyhteyttä tarvita. Sovellus toimii Androidilla ja iOS:llä.
 
-## Get started
+Tehty Expolla (SDK 58, TypeScript, expo-router). Mikseriä ohjataan
+[`soundcraft-ui-connection`](https://fmalcher.github.io/soundcraft-ui)-kirjastolla.
 
-1. Install dependencies
+## Ominaisuudet
 
-   ```bash
-   npm install
-   ```
+- Yhdistää mikseriin käynnistyessään. Oletusosoite on `10.10.1.1` eli Ui24R:n oma WLAN.
+  Osoitetta voi vaihtaa asetuksista, ja se tallentuu laitteelle.
+- Yhteyden tila näkyy pallona yläkulmassa: vihreä = yhdistetty, keltainen = yhdistetään,
+  punainen = ei yhteyttä. Katkennut yhteys palautuu automaattisesti, ja uudelleenyhdistämisen voi
+  keskeyttää.
+- Oma monitori (aux) valitaan kerran. Stereolinkitetyt auxit näkyvät yhtenä rivinä.
+- Kanavalistassa ovat "Koko monitori" ja mikserissä nimetyt tulokanavat sekä niiden tasot dB:nä.
+  Stereoparit näkyvät yhtenä nappina.
+- Säätönäkymässä ▲ ja ▼ muuttavat tasoa 2 dB, ja puhelin värähtää kevyesti. Näytetty taso tulee
+  aina mikserin takaisin lähettämästä arvosta.
+- Lavakäyttöön: tumma teema, isot napit, näyttö pysyy päällä ja on lukittu pystysuuntaan.
+  Käyttöliittymä on suomeksi.
 
-2. Start the app
+Sovellus on tarkoitettu hienosäätöön. Lähtötasot asetetaan mikserin omalla käyttöliittymällä.
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Aloitus
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Kehitys ilman mikseriä
 
-### Other setup steps
+`tools/mock-mixer/` sisältää valemikserin, joka jäljittelee Ui24R:n protokollaa. Alkutila luetaan
+tiedostosta `ui24r-bandi-snapshot.json`.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+cd tools/mock-mixer
+npm install
+node mock-mixer.js        # portti 8080
+```
 
-## Learn more
+Kirjoita sovelluksen asetuksiin mikserin osoitteeksi:
 
-To learn more about developing your project with Expo, look at the following resources:
+| Testausympäristö | Osoite |
+| --- | --- |
+| Puhelin samassa WLANissa | tietokoneen IP, esim. `192.168.1.20:8080` |
+| Android-emulaattori | `10.0.2.2:8080` |
+| iOS-simulaattori | `localhost:8080` |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Lisätietoja: [tools/mock-mixer/README.md](tools/mock-mixer/README.md).
 
-## Join the community
+### Oikea mikseri ja buildit
 
-Join our community of developers creating universal apps.
+Expo Go riittää käyttöliittymän kehitykseen valemikseriä vasten. Oikeaan mikseriin yhdistäminen
+vaatii development buildin, koska natiiviasetukset tulevat voimaan vasta siinä. Asetukset ovat
+salaamaton `ws://`-liikenne Androidilla sekä lähiverkkolupa iOS:llä.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx eas-cli@latest build --profile development --platform android   # tai ios
+```
+
+## Tarkistukset
+
+```bash
+npx tsc --noEmit
+npx expo lint
+```
+
+## Rakenne
+
+```text
+src/app/            näkymät (expo-router)
+src/mixer/          yhteys mikseriin ja tilan käsittely
+src/storage/        asetukset laitteelle (AsyncStorage)
+src/ui/             teema ja yhteiset komponentit
+tools/mock-mixer/   valemikseri kehitykseen
+docs/               vaatimusmäärittely ja käyttäjätarinat
+```
+
+## Dokumentaatio
+
+- [docs/Ui24R-monitorisovellus.md](docs/Ui24R-monitorisovellus.md): vaatimusmäärittely ja
+  käyttäjätarinat.
+- [CLAUDE.md](CLAUDE.md): tekniset päätökset ja sudenkuopat. Lue ennen muutoksia.
+
+## Tekijä ja lisenssi
+
+Tekijä: Ilkka Kylmäniemi
+
+MIT-lisenssi, ks. [LICENSE](LICENSE).

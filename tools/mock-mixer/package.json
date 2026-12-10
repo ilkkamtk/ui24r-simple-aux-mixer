@@ -1,6 +1,8 @@
 {
   "name": "ui24r-mock-mixer",
   "version": "1.0.0",
+  "author": "Ilkka Kylmäniemi",
+  "license": "MIT",
   "private": true,
   "description": "Valemikseri: jäljittelee Soundcraft Ui24R:n WebSocket-protokollaa kehitystä varten",
   "type": "module",

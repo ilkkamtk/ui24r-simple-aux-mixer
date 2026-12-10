@@ -11,7 +11,7 @@ Alkuperäinen vaatimusmäärittely ja käyttäjätarinat: [docs/Ui24R-monitoriso
 ## Rakenne
 
 | Polku | Sisältö |
-|---|---|
+| --- | --- |
 | `src/app/index.tsx` | Kanavalista ("Koko monitori" + nimetyt tulokanavat). Ohjaa auxin valintaan, jos auxia ei ole valittu. |
 | `src/app/kanava/[id].tsx` | Säätönäkymä, ▲/▼ 2 dB. `id` = 1-pohjainen kanava tai `koko` (= auxin kokonaistaso). |
 | `src/app/valitse-aux.tsx` | Monitorin (auxin) valinta. |
