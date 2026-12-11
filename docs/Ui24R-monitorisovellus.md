@@ -104,6 +104,7 @@ Huomaa, että oikea mikseri lähettää lisäksi muita viestejä, kuten VU-mitta
 - Erillistä välityspalvelinta ei tehdä: sovellus puhuu edelleen suoraan mikserin kanssa, eikä sovelluskoodiin tehdä iOS-erityisratkaisuja.
 - `npm run dev` ei sovellu keikkakäyttöön.
 - HTTP:llä näytön pito päällä (Wake Lock) ja offline-välimuisti (service worker) eivät toimi. Tämä hyväksytään.
+- Koska sovellus ei tallennu puhelimeen, läppärin palvelimen pitää olla käynnissä aina, kun sovellus avataan, myös kotinäytön kuvakkeesta. Avattu sovellus ei tarvitse palvelinta.
 - `npm run osoitteet` (`scripts/osoitteet.mjs`, ajettavissa myös suoraan komentoriviltä) tulostaa koneen jokaiselle verkkoliitännälle sovelluksen osoitteen (FE, portti 8080) ja valemikserin osoitteen (BE, portti 3000) valmiina viestinä, jonka voi lähettää kavereille esim. WhatsAppilla. Viestissä on myös sovelluksen osoite QR-koodina, jonka voi skannata puhelimella suoraan läppärin ruudulta. Valemikserin osoite on viestin viimeisenä ja mukana vain, jos valemikseri on käynnissä samalla koneella.
 - Ohje on README:ssä.
 

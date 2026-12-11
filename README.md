@@ -63,7 +63,10 @@ npm run build
 
 Huomioitavaa:
 
-- Läppärin pitää olla päällä ja palvelimen käynnissä koko keikan ajan.
+- Palvelimen pitää olla käynnissä silloin, kun sovellus avataan. HTTP:llä sovellus ei tallennu
+  puhelimeen, vaikka se on lisätty kotinäytölle, vaan se haetaan läppäriltä jokaisella avauksella.
+  Avattu sovellus toimii ilman palvelinta, koska yhteys mikseriin kulkee suoraan puhelimesta. Jos
+  iOS sulkee taustalla olleen sovelluksen, sen uudelleenavaus tarvitsee taas palvelimen.
 - Läppärin IP-osoite voi vaihtua kerrasta toiseen. Tarkista osoite palvelimen tulosteesta.
 - Vite käynnistää vain yhden preview-palvelimen projektia kohden. Jos toinen on jo käynnissä, sulje se
   ensin.
@@ -72,7 +75,7 @@ Huomioitavaa:
 - HTTP:llä selain ei salli näytön pitämistä päällä eikä offline-välimuistia. Aseta iPhonen
   automaattinen lukitus pois päältä keikan ajaksi. iPhone ei myöskään tue värinää.
 - Android-puhelimet voivat käyttää samaa osoitetta tai GitHub Pages -versiota.
-- Tätä tapaa ei ole vielä testattu oikealla iPhonella ja mikserillä.
+- Tapa on kokeiltu iPhonella. Oikealla mikserillä sitä ei ole vielä kokeiltu.
 
 ## Ominaisuudet
 

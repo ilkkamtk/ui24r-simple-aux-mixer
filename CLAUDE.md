@@ -126,9 +126,11 @@ Nämä eivät selviä koodista suoraan. Lue ennen muutoksia.
     joten läppäri mikserin verkossa jakaa `dist/`-käännöksen komennolla
     `npm run preview -- --host --port 8080` (osoite `http://<läppärin IP>:8080/ui24r-simple-aux-mixer/`).
     Välityspalvelinta ei tarvita, ja sama käännös palvelee sekä Pagesia että läppäriä. HTTP:llä service
-    worker ja Wake Lock eivät toimi. Koodi sietää tämän, koska tuki tarkistetaan ennen käyttöä. Älä käytä
+    worker ja Wake Lock eivät toimi. Koodi sietää tämän, koska tuki tarkistetaan ennen käyttöä. Ilman
+    service workeria sovellus haetaan läppäriltä joka avauksella, myös kotinäytön kuvakkeesta, joten
+    palvelimen pitää olla käynnissä sovellusta avattaessa (kokeiltu). Avattu sovellus ei tarvitse palvelinta. Älä käytä
     keikalla `npm run dev` -tilaa. Vite 8 estää toisen preview-palvelimen samalle projektille
-    (`vite:command-lock`, ohitus `--bypass-lock`). Tapaa ei ole vielä testattu oikealla iPhonella.
+    (`vite:command-lock`, ohitus `--bypass-lock`). Tapa on kokeiltu iPhonella.
 
 21. **Fokus poistetaan jokaisessa näkymänvaihdossa** (`blurActiveElement` reitittimen `emit`-funktiossa) ja
     osoitteen tallennuksessa. Muuten puhelimen näppäimistö ja Chromen sen takia tekemä vieritys jäivät
